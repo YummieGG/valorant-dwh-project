@@ -3,3 +3,7 @@
 
 .prefect
 data/matches
+bronze_layer/data_sample
+
+bronze_layer/crawler_state.json
+bronze_layer/visited_puuids.json
