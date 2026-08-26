@@ -1,0 +1,12 @@
+valorant_postgres:
+  target: dev
+  outputs:
+    dev:
+      type: postgres
+      threads: 4
+      host: localhost
+      port: 5433
+      user: postgres
+      pass: password
+      dbname: valorant_db
+      schema: public

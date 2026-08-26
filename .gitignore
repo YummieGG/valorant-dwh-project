@@ -1,8 +1,24 @@
+# Environments & Caches
 .env
-.venv
+.venv/
+__pycache__/
+*.pyc
 
-.prefect
-data/matches
+# macOS
+.DS_Store
+**/.DS_Store
 
-bronze_layer/crawler_state.json
-bronze_layer/visited_puuids.json
+# Data Directory (Ignore all files inside data/ but keep the directory structure if .gitkeep exists)
+data/*
+!data/**/.gitkeep
+
+# Prefect
+.prefect/
+
+# Jupyter Notebooks
+.ipynb_checkpoints/
+
+# dbt generated files
+dbt/target/
+dbt/dbt_packages/
+dbt/logs/

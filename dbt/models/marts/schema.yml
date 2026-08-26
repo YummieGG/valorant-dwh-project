@@ -1,0 +1,127 @@
+version: 2
+
+models:
+  - name: dim_map
+    description: "Map dimension"
+    columns:
+      - name: map_id
+        tests:
+          - not_null
+          - unique
+
+  - name: dim_queue
+    description: "Queue/game mode dimension"
+    columns:
+      - name: queue_id
+        tests:
+          - not_null
+          - unique
+
+  - name: dim_season
+    description: "Season dimension with full name and dates"
+    columns:
+      - name: season_id
+        tests:
+          - not_null
+          - unique
+
+  - name: dim_agent
+    description: "Agent dimension with role classification"
+    columns:
+      - name: agent_id
+        tests:
+          - not_null
+          - unique
+      - name: agent_role
+        tests:
+          - accepted_values:
+              values: ['Duelist', 'Controller', 'Initiator', 'Sentinel', 'Unknown']
+
+  - name: dim_tier
+    description: "Rank/tier dimension"
+    columns:
+      - name: tier_id
+        tests:
+          - not_null
+          - unique
+
+  - name: dim_player
+    description: "Player dimension"
+    columns:
+      - name: puuid
+        tests:
+          - not_null
+          - unique
+
+  - name: dim_weapon
+    description: "Weapon dimension"
+    columns:
+      - name: weapon_id
+        tests:
+          - not_null
+          - unique
+
+  - name: dim_armor
+    description: "Armor dimension"
+    columns:
+      - name: armor_id
+        tests:
+          - not_null
+          - unique
+
+  - name: dim_date
+    description: "Date dimension"
+    columns:
+      - name: date_key
+        tests:
+          - not_null
+          - unique
+
+  - name: fact_match_summary
+    description: "Match summary fact table"
+    columns:
+      - name: match_id
+        tests:
+          - not_null
+          - unique
+
+  - name: fact_player_match_performance
+    description: "Player match performance fact"
+    columns:
+      - name: match_id
+        tests:
+          - not_null
+      - name: puuid
+        tests:
+          - not_null
+
+  - name: fact_player_round_stats
+    description: "Player round stats fact"
+    columns:
+      - name: match_id
+        tests:
+          - not_null
+
+  - name: fact_damage_events
+    description: "Damage events fact"
+    columns:
+      - name: match_id
+        tests:
+          - not_null
+
+  - name: fact_plant_defuse_events
+    description: "Plant and defuse events fact"
+    columns:
+      - name: match_id
+        tests:
+          - not_null
+
+  - name: fact_kill_assist_events
+    description: "Kill assist events fact (long format)"
+    columns:
+      - name: match_id
+        tests:
+          - not_null
+      - name: player_puuid
+        tests:
+          - not_null

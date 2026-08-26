@@ -1,0 +1,117 @@
+version: 2
+
+models:
+  - name: stg_matches
+    description: "Match metadata extracted from raw JSON"
+    columns:
+      - name: match_id
+        tests:
+          - not_null
+          - unique
+
+  - name: stg_players
+    description: "Unique player dimension data"
+    columns:
+      - name: puuid
+        tests:
+          - not_null
+          - unique
+
+  - name: stg_players_match_stats
+    description: "Per-match player performance stats"
+    columns:
+      - name: match_id
+        tests:
+          - not_null
+      - name: puuid
+        tests:
+          - not_null
+
+  - name: stg_teams
+    description: "Match team scores (pivoted)"
+    columns:
+      - name: match_id
+        tests:
+          - not_null
+          - unique
+
+  - name: stg_rounds
+    description: "Round-level data"
+    columns:
+      - name: match_id
+        tests:
+          - not_null
+      - name: round_id
+        tests:
+          - not_null
+
+  - name: stg_round_stats
+    description: "Per-player round stats"
+    columns:
+      - name: match_id
+        tests:
+          - not_null
+      - name: attacker_puuid
+        tests:
+          - not_null
+
+  - name: stg_round_damage_events
+    description: "Damage events per round"
+    columns:
+      - name: match_id
+        tests:
+          - not_null
+      - name: attacker_puuid
+        tests:
+          - not_null
+
+  - name: stg_kills
+    description: "Kill events with weapon and location"
+    columns:
+      - name: match_id
+        tests:
+          - not_null
+
+  - name: stg_kill_assistants
+    description: "Kill assistant relationships"
+    columns:
+      - name: match_id
+        tests:
+          - not_null
+      - name: assistants_puuid
+        tests:
+          - not_null
+
+  - name: stg_kill_locations
+    description: "Player locations at moment of kill"
+    columns:
+      - name: match_id
+        tests:
+          - not_null
+      - name: player_puuid
+        tests:
+          - not_null
+
+  - name: stg_plant_events
+    description: "Spike plant events"
+    columns:
+      - name: match_id
+        tests:
+          - not_null
+
+  - name: stg_defuse_events
+    description: "Spike defuse events"
+    columns:
+      - name: match_id
+        tests:
+          - not_null
+
+  - name: stg_party_penalties
+    description: "Party RR penalties with team mapping"
+    columns:
+      - name: match_id
+        tests:
+          - not_null
+      - name: party_id
+        tests:
+          - not_null

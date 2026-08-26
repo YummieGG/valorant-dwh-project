@@ -1,0 +1,9 @@
+version: 2
+
+sources:
+  - name: bronze
+    description: "Raw data loaded directly into PostgreSQL"
+    schema: public
+    tables:
+      - name: raw_matches
+        description: "Raw JSON match data from Valorant API"
