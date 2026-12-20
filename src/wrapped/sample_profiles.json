@@ -1,0 +1,125 @@
+{
+  "profiles": [
+    {
+      "slug": "orbit-one",
+      "riot_id": "OrbitOne#SEA",
+      "display_name": "Orbit One",
+      "region": "SEA",
+      "timezone": "Asia/Bangkok",
+      "is_sample": true,
+      "is_public": true,
+      "opted_in": true,
+      "coverage": {
+        "year": 2026,
+        "from": "2026-01-08",
+        "to": "2026-12-09",
+        "last_synced_at": "2026-12-10T09:00:00+07:00",
+        "complete": false,
+        "note": "ข้อมูลจำลองเพื่อแสดงต้นแบบ ไม่ใช่ประวัติจริงของบัญชีผู้เล่น"
+      },
+      "matches": [
+        {"match_id": "demo-2026-01-08", "played_at": "2026-01-08T20:20:00+07:00", "queue_id": "competitive", "mode": "Competitive", "map": "Ascent", "agent": "Omen", "match_duration_minutes": 37, "player_playtime_minutes": 36, "kills": 23, "deaths": 18, "assists": 9, "won": true, "completed": true},
+        {"match_id": "demo-2026-01-24", "played_at": "2026-01-24T22:00:00+07:00", "queue_id": "unrated", "mode": "Unrated", "map": "Lotus", "agent": "Raze", "match_duration_minutes": 35, "player_playtime_minutes": 34, "kills": 25, "deaths": 20, "assists": 3, "won": false, "completed": true},
+        {"match_id": "demo-2026-02-07", "played_at": "2026-02-07T21:30:00+07:00", "queue_id": "swiftplay", "mode": "Swiftplay", "map": "Sunset", "agent": "Killjoy", "match_duration_minutes": 13, "player_playtime_minutes": 13, "kills": 11, "deaths": 8, "assists": 5, "won": true, "completed": true},
+        {"match_id": "demo-2026-02-18", "played_at": "2026-02-18T19:15:00+07:00", "queue_id": "competitive", "mode": "Competitive", "map": "Ascent", "agent": "Omen", "match_duration_minutes": 39, "player_playtime_minutes": 38, "kills": 18, "deaths": 20, "assists": 9, "won": false, "completed": true},
+        {"match_id": "demo-2026-03-09", "played_at": "2026-03-09T23:45:00+07:00", "queue_id": "team-deathmatch", "mode": "Team Deathmatch", "map": "Drift", "agent": "Jett", "match_duration_minutes": 12, "player_playtime_minutes": 12, "kills": 29, "deaths": 23, "assists": 4, "won": true, "completed": true},
+        {"match_id": "demo-2026-04-02", "played_at": "2026-04-02T21:00:00+07:00", "queue_id": "competitive", "mode": "Competitive", "map": "Bind", "agent": "Omen", "match_duration_minutes": 43, "player_playtime_minutes": 42, "kills": 27, "deaths": 18, "assists": 6, "won": true, "completed": true},
+        {"match_id": "demo-2026-04-18", "played_at": "2026-04-18T20:15:00+07:00", "queue_id": "competitive", "mode": "Competitive", "map": "Lotus", "agent": "Raze", "match_duration_minutes": 41, "player_playtime_minutes": 40, "kills": 21, "deaths": 22, "assists": 7, "won": false, "completed": true},
+        {"match_id": "demo-2026-05-04", "played_at": "2026-05-04T22:30:00+07:00", "queue_id": "unrated", "mode": "Unrated", "map": "Haven", "agent": "Omen", "match_duration_minutes": 34, "player_playtime_minutes": 33, "kills": 19, "deaths": 21, "assists": 10, "won": false, "completed": true},
+        {"match_id": "demo-2026-05-26", "played_at": "2026-05-26T19:30:00+07:00", "queue_id": "swiftplay", "mode": "Swiftplay", "map": "Ascent", "agent": "Sage", "match_duration_minutes": 14, "player_playtime_minutes": 14, "kills": 13, "deaths": 10, "assists": 8, "won": true, "completed": true},
+        {"match_id": "demo-2026-06-15", "played_at": "2026-06-15T00:15:00+07:00", "queue_id": "spike-rush", "mode": "Spike Rush", "map": "Split", "agent": "Gekko", "match_duration_minutes": 9, "player_playtime_minutes": 9, "kills": 8, "deaths": 9, "assists": 5, "won": false, "completed": true},
+        {"match_id": "demo-2026-07-02", "played_at": "2026-07-02T21:00:00+07:00", "queue_id": "competitive", "mode": "Competitive", "map": "Ascent", "agent": "Omen", "match_duration_minutes": 40, "player_playtime_minutes": 39, "kills": 31, "deaths": 19, "assists": 6, "won": true, "completed": true, "rank_tier_id": 19},
+        {"match_id": "demo-2026-08-11", "played_at": "2026-08-11T20:45:00+07:00", "queue_id": "competitive", "mode": "Competitive", "map": "Sunset", "agent": "Raze", "match_duration_minutes": 40, "player_playtime_minutes": 39, "kills": 24, "deaths": 21, "assists": 8, "won": true, "completed": true},
+        {"match_id": "demo-2026-09-06", "played_at": "2026-09-06T23:00:00+07:00", "queue_id": "unrated", "mode": "Unrated", "map": "Haven", "agent": "Jett", "match_duration_minutes": 37, "player_playtime_minutes": 36, "kills": 28, "deaths": 25, "assists": 5, "won": true, "completed": true},
+        {"match_id": "demo-2026-10-19", "played_at": "2026-10-19T19:30:00+07:00", "queue_id": "team-deathmatch", "mode": "Team Deathmatch", "map": "Drift", "agent": "Jett", "match_duration_minutes": 11, "player_playtime_minutes": 11, "kills": 32, "deaths": 23, "assists": 6, "won": true, "completed": true},
+        {"match_id": "demo-2026-11-22", "played_at": "2026-11-22T21:30:00+07:00", "queue_id": "competitive", "mode": "Competitive", "map": "Bind", "agent": "Killjoy", "match_duration_minutes": 44, "player_playtime_minutes": 43, "kills": 17, "deaths": 19, "assists": 14, "won": false, "completed": true},
+        {"match_id": "demo-2026-12-03", "played_at": "2026-12-03T22:00:00+07:00", "queue_id": "competitive", "mode": "Competitive", "map": "Ascent", "agent": "Omen", "match_duration_minutes": 38, "player_playtime_minutes": 37, "kills": 30, "deaths": 16, "assists": 5, "won": true, "completed": true, "rank_tier_id": 20},
+        {"match_id": "demo-2026-12-06", "played_at": "2026-12-06T20:30:00+07:00", "queue_id": "competitive", "mode": "Competitive", "map": "Lotus", "agent": "Omen", "match_duration_minutes": 42, "player_playtime_minutes": 41, "kills": 24, "deaths": 20, "assists": 7, "won": true, "completed": true},
+        {"match_id": "demo-2026-12-09", "played_at": "2026-12-09T01:00:00+07:00", "queue_id": "swiftplay", "mode": "Swiftplay", "map": "Sunset", "agent": "Sage", "match_duration_minutes": 13, "player_playtime_minutes": 13, "kills": 15, "deaths": 9, "assists": 9, "won": true, "completed": true},
+        {"match_id": "demo-2025-11-14", "played_at": "2025-11-14T21:10:00+07:00", "queue_id": "competitive", "mode": "Competitive", "map": "Ascent", "agent": "Omen", "match_duration_minutes": 39, "player_playtime_minutes": 39, "kills": 22, "deaths": 17, "assists": 11, "won": true, "completed": true, "rank_tier_id": 16},
+        {"match_id": "demo-2025-12-20", "played_at": "2025-12-20T22:40:00+07:00", "queue_id": "competitive", "mode": "Competitive", "map": "Bind", "agent": "Jett", "match_duration_minutes": 36, "player_playtime_minutes": 36, "kills": 26, "deaths": 19, "assists": 4, "won": true, "completed": true, "rank_tier_id": 17}
+      ]
+    },
+    {
+      "slug": "valkyrie-sea",
+      "riot_id": "VALKYRIE#BKK",
+      "display_name": "VALKYRIE",
+      "region": "SEA",
+      "timezone": "Asia/Bangkok",
+      "is_sample": true,
+      "is_public": true,
+      "opted_in": true,
+      "coverage": {
+        "year": 2026,
+        "from": "2026-01-12",
+        "to": "2026-12-12",
+        "last_synced_at": "2026-12-13T10:30:00+07:00",
+        "complete": false,
+        "note": "ข้อมูลจำลองสาย Duelist/Entry สำหรับทดสอบความหลากหลายของโปรไฟล์"
+      },
+      "matches": [
+        {"match_id": "vk-2026-01-12", "played_at": "2026-01-12T23:10:00+07:00", "queue_id": "competitive", "mode": "Competitive", "map": "Split", "agent": "Jett", "match_duration_minutes": 41, "player_playtime_minutes": 41, "kills": 29, "deaths": 17, "assists": 4, "won": true, "completed": true},
+        {"match_id": "vk-2026-01-25", "played_at": "2026-01-25T00:30:00+07:00", "queue_id": "competitive", "mode": "Competitive", "map": "Ascent", "agent": "Jett", "match_duration_minutes": 38, "player_playtime_minutes": 38, "kills": 26, "deaths": 19, "assists": 5, "won": true, "completed": true},
+        {"match_id": "vk-2026-02-14", "played_at": "2026-02-14T23:45:00+07:00", "queue_id": "competitive", "mode": "Competitive", "map": "Sunset", "agent": "Raze", "match_duration_minutes": 44, "player_playtime_minutes": 43, "kills": 31, "deaths": 21, "assists": 6, "won": true, "completed": true},
+        {"match_id": "vk-2026-03-07", "played_at": "2026-03-07T01:15:00+07:00", "queue_id": "competitive", "mode": "Competitive", "map": "Lotus", "agent": "Raze", "match_duration_minutes": 36, "player_playtime_minutes": 36, "kills": 22, "deaths": 20, "assists": 5, "won": false, "completed": true},
+        {"match_id": "vk-2026-03-21", "played_at": "2026-03-21T22:50:00+07:00", "queue_id": "team-deathmatch", "mode": "Team Deathmatch", "map": "Drift", "agent": "Neon", "match_duration_minutes": 11, "kills": 35, "deaths": 21, "assists": 7, "won": true, "completed": true},
+        {"match_id": "vk-2026-04-11", "played_at": "2026-04-11T23:20:00+07:00", "queue_id": "competitive", "mode": "Competitive", "map": "Split", "agent": "Jett", "match_duration_minutes": 40, "player_playtime_minutes": 40, "kills": 27, "deaths": 16, "assists": 3, "won": true, "completed": true},
+        {"match_id": "vk-2026-05-02", "played_at": "2026-05-02T01:40:00+07:00", "queue_id": "competitive", "mode": "Competitive", "map": "Bind", "agent": "Raze", "match_duration_minutes": 39, "player_playtime_minutes": 39, "kills": 24, "deaths": 22, "assists": 6, "won": false, "completed": true},
+        {"match_id": "vk-2026-05-30", "played_at": "2026-05-30T23:05:00+07:00", "queue_id": "swiftplay", "mode": "Swiftplay", "map": "Haven", "agent": "Reyna", "match_duration_minutes": 14, "player_playtime_minutes": 14, "kills": 18, "deaths": 8, "assists": 3, "won": true, "completed": true},
+        {"match_id": "vk-2026-06-20", "played_at": "2026-06-20T00:10:00+07:00", "queue_id": "competitive", "mode": "Competitive", "map": "Split", "agent": "Jett", "match_duration_minutes": 42, "player_playtime_minutes": 42, "kills": 33, "deaths": 18, "assists": 4, "won": true, "completed": true, "rank_tier_id": 22},
+        {"match_id": "vk-2026-07-18", "played_at": "2026-07-18T02:00:00+07:00", "queue_id": "competitive", "mode": "Competitive", "map": "Ascent", "agent": "KAY/O", "match_duration_minutes": 37, "player_playtime_minutes": 37, "kills": 19, "deaths": 18, "assists": 16, "won": true, "completed": true},
+        {"match_id": "vk-2026-08-15", "played_at": "2026-08-15T23:30:00+07:00", "queue_id": "competitive", "mode": "Competitive", "map": "Sunset", "agent": "Neon", "match_duration_minutes": 35, "player_playtime_minutes": 35, "kills": 25, "deaths": 19, "assists": 7, "won": true, "completed": true},
+        {"match_id": "vk-2026-09-19", "played_at": "2026-09-19T00:45:00+07:00", "queue_id": "competitive", "mode": "Competitive", "map": "Haven", "agent": "Jett", "match_duration_minutes": 45, "player_playtime_minutes": 45, "kills": 28, "deaths": 23, "assists": 5, "won": false, "completed": true},
+        {"match_id": "vk-2026-10-24", "played_at": "2026-10-24T23:15:00+07:00", "queue_id": "competitive", "mode": "Competitive", "map": "Split", "agent": "Jett", "match_duration_minutes": 38, "player_playtime_minutes": 38, "kills": 30, "deaths": 15, "assists": 6, "won": true, "completed": true, "rank_tier_id": 23},
+        {"match_id": "vk-2026-11-14", "played_at": "2026-11-14T01:20:00+07:00", "queue_id": "unrated", "mode": "Unrated", "map": "Lotus", "agent": "Reyna", "match_duration_minutes": 33, "player_playtime_minutes": 33, "kills": 27, "deaths": 17, "assists": 4, "won": true, "completed": true},
+        {"match_id": "vk-2026-12-12", "played_at": "2026-12-12T23:55:00+07:00", "queue_id": "competitive", "mode": "Competitive", "map": "Bind", "agent": "Raze", "match_duration_minutes": 41, "player_playtime_minutes": 41, "kills": 26, "deaths": 19, "assists": 8, "won": true, "completed": true}
+      ]
+    },
+    {
+      "slug": "sentinel-bkk",
+      "riot_id": "KuroSentinel#TH1",
+      "display_name": "KuroSentinel",
+      "region": "SEA",
+      "timezone": "Asia/Bangkok",
+      "is_sample": true,
+      "is_public": true,
+      "opted_in": true,
+      "coverage": {
+        "year": 2026,
+        "from": "2026-10-04",
+        "to": "2026-12-11",
+        "last_synced_at": "2026-12-12T18:00:00+07:00",
+        "complete": false,
+        "note": "ข้อมูลจำลองผู้เล่นที่เพิ่งเชื่อมบัญชีช่วงไตรมาสสุดท้ายของปี"
+      },
+      "matches": [
+        {"match_id": "ks-2026-10-04", "played_at": "2026-10-04T14:20:00+07:00", "queue_id": "competitive", "mode": "Competitive", "map": "Lotus", "agent": "Killjoy", "match_duration_minutes": 40, "player_playtime_minutes": 40, "kills": 21, "deaths": 15, "assists": 8, "won": true, "completed": true, "rank_tier_id": 13},
+        {"match_id": "ks-2026-10-18", "played_at": "2026-10-18T15:10:00+07:00", "queue_id": "competitive", "mode": "Competitive", "map": "Sunset", "agent": "Cypher", "match_duration_minutes": 38, "player_playtime_minutes": 38, "kills": 19, "deaths": 16, "assists": 10, "won": true, "completed": true},
+        {"match_id": "ks-2026-11-01", "played_at": "2026-11-01T13:45:00+07:00", "queue_id": "competitive", "mode": "Competitive", "map": "Ascent", "agent": "Killjoy", "match_duration_minutes": 42, "player_playtime_minutes": 42, "kills": 23, "deaths": 18, "assists": 7, "won": false, "completed": true},
+        {"match_id": "ks-2026-11-15", "played_at": "2026-11-15T16:00:00+07:00", "queue_id": "swiftplay", "mode": "Swiftplay", "map": "Bind", "agent": "Cypher", "match_duration_minutes": 14, "player_playtime_minutes": 14, "kills": 14, "deaths": 7, "assists": 6, "won": true, "completed": true},
+        {"match_id": "ks-2026-11-29", "played_at": "2026-11-29T14:30:00+07:00", "queue_id": "competitive", "mode": "Competitive", "map": "Lotus", "agent": "Killjoy", "match_duration_minutes": 39, "player_playtime_minutes": 39, "kills": 20, "deaths": 14, "assists": 9, "won": true, "completed": true},
+        {"match_id": "ks-2026-12-11", "played_at": "2026-12-11T15:40:00+07:00", "queue_id": "competitive", "mode": "Competitive", "map": "Ascent", "agent": "Killjoy", "match_duration_minutes": 37, "player_playtime_minutes": 37, "kills": 24, "deaths": 13, "assists": 6, "won": true, "completed": true, "rank_tier_id": 14}
+      ]
+    },
+    {
+      "slug": "unlisted-pilot",
+      "riot_id": "HiddenPilot#0000",
+      "display_name": "Hidden Pilot",
+      "region": "SEA",
+      "timezone": "Asia/Bangkok",
+      "is_sample": true,
+      "is_public": false,
+      "opted_in": false,
+      "coverage": {
+        "year": 2026,
+        "from": "2026-06-01",
+        "to": "2026-06-02",
+        "last_synced_at": "2026-06-02T12:00:00+07:00",
+        "complete": false
+      },
+      "matches": [
+        {"match_id": "hp-2026-06-01", "played_at": "2026-06-01T20:00:00+07:00", "queue_id": "unrated", "mode": "Unrated", "map": "Haven", "agent": "Sova", "match_duration_minutes": 35, "player_playtime_minutes": 35, "kills": 15, "deaths": 15, "assists": 10, "won": true, "completed": true}
+      ]
+    }
+  ]
+}

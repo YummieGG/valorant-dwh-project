@@ -1,12 +1,21 @@
 valorant_postgres:
-  target: dev
+  target: "{{ env_var('DBT_TARGET', 'dev') }}"
   outputs:
     dev:
       type: postgres
       threads: 4
-      host: localhost
-      port: 5433
-      user: postgres
-      pass: password
-      dbname: valorant_db
+      host: "{{ env_var('POSTGRES_HOST', 'localhost') }}"
+      port: "{{ env_var('POSTGRES_PORT', '5433') | int }}"
+      user: "{{ env_var('POSTGRES_USER', 'postgres') }}"
+      pass: "{{ env_var('POSTGRES_PASSWORD', 'password') }}"
+      dbname: "{{ env_var('POSTGRES_DB', 'valorant_db') }}"
+      schema: public
+    prod:
+      type: postgres
+      threads: 4
+      host: "{{ env_var('POSTGRES_HOST') }}"
+      port: "{{ env_var('POSTGRES_PORT', '5432') | int }}"
+      user: "{{ env_var('POSTGRES_USER') }}"
+      pass: "{{ env_var('POSTGRES_PASSWORD') }}"
+      dbname: "{{ env_var('POSTGRES_DB') }}"
       schema: public

@@ -22,20 +22,20 @@ SELECT
     round_json ->> 'winning_team' AS winning_team,
     
     -- Plant event data
-    (round_json ->> 'plant_round_time_in_ms')::int AS plant_round_time_in_ms,
-    round_json ->> 'plant_site' AS plant_site,
-    (round_json ->> 'plant_location_x')::int AS plant_location_x,
-    (round_json ->> 'plant_location_y')::int AS plant_location_y,
-    round_json ->> 'plant_player_puuid' AS plant_player_puuid,
+    (round_json -> 'plant' ->> 'round_time_in_ms')::int AS plant_round_time_in_ms,
+    round_json -> 'plant' ->> 'site' AS plant_site,
+    (round_json -> 'plant' -> 'location' ->> 'x')::int AS plant_location_x,
+    (round_json -> 'plant' -> 'location' ->> 'y')::int AS plant_location_y,
+    round_json -> 'plant' -> 'player' ->> 'puuid' AS plant_player_puuid,
     
     -- Defuse event data
-    (round_json ->> 'defuse_round_time_in_ms')::int AS defuse_round_time_in_ms,
-    (round_json ->> 'defuse_location_x')::int AS defuse_location_x,
-    (round_json ->> 'defuse_location_y')::int AS defuse_location_y,
-    round_json ->> 'defuse_player_puuid' AS defuse_player_puuid,
+    (round_json -> 'defuse' ->> 'round_time_in_ms')::int AS defuse_round_time_in_ms,
+    (round_json -> 'defuse' -> 'location' ->> 'x')::int AS defuse_location_x,
+    (round_json -> 'defuse' -> 'location' ->> 'y')::int AS defuse_location_y,
+    round_json -> 'defuse' -> 'player' ->> 'puuid' AS defuse_player_puuid,
     
     -- Keep nested arrays for downstream models
     round_json -> 'stats' AS stats_json,
-    round_json -> 'plant_player_locations' AS plant_player_locations_json,
-    round_json -> 'defuse_player_locations' AS defuse_player_locations_json
+    round_json -> 'plant' -> 'player_locations' AS plant_player_locations_json,
+    round_json -> 'defuse' -> 'player_locations' AS defuse_player_locations_json
 FROM unnested_rounds

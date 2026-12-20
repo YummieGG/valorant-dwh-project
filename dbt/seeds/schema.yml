@@ -1,0 +1,21 @@
+version: 2
+
+seeds:
+  - name: seed_agent_roles
+    description: "Static mapping of Valorant agent names to their roles"
+    columns:
+      - name: agent_name
+        tests:
+          - not_null
+          - unique
+      - name: agent_role
+        tests:
+          - not_null
+
+  - name: seed_seasons
+    description: "Static mapping of Valorant season short codes to full names and dates"
+    columns:
+      - name: season_short
+        tests:
+          - not_null
+          - unique

@@ -1,0 +1,17 @@
+version: 2
+
+models:
+  - name: int_player_match_outcomes
+    description: "Player match performance enriched with match completion, win/loss outcome, KDA ratio, and headshot percentage"
+    columns:
+      - name: match_id
+        tests:
+          - not_null
+      - name: puuid
+        tests:
+          - not_null
+      - name: match_outcome
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['Win', 'Loss', 'Draw', 'Incomplete', 'Unknown']

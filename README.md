@@ -1,75 +1,117 @@
-# Valorant Data Warehouse 🎮
+# Valorant Data Warehouse & Wrapped
 
-An end-to-end data engineering project that extracts Valorant match data, loads it into a local data warehouse, and transforms it into a Star Schema for analytics, BI dashboards, and web applications.
+An end-to-end data engineering project that extracts Valorant match data, loads it into PostgreSQL with schema isolation, transforms it via `dbt` into a layered Star Schema (`bronze` → `seeds` → `staging` → `intermediate` → `marts`), and pairs it with a Riot-policy-compliant **Valorant Wrapped** web prototype.
 
-## 🛠️ Tech Stack
+> **Plans & Docs:** [Architecture Plan (`PLAN.md`)](./PLAN.md) · [Product Plan (`docs/VALORANT_WRAPPED_PLAN.md`)](./docs/VALORANT_WRAPPED_PLAN.md) · [Wrapped Prototype Docs (`src/wrapped/README.md`)](./src/wrapped/README.md) · [Artwork Attribution (`src/wrapped/ARTWORK.md`)](./src/wrapped/ARTWORK.md)
 
-- **Data Ingestion & Orchestration:** Python, Prefect
-- **Data Warehouse:** PostgreSQL
-- **Data Transformation:** dbt (Data Build Tool)
-- **Infrastructure:** Docker & Docker Compose
-- **Legacy Processing (Reference):** Pandas, Jupyter Notebook
+## Tech Stack
 
-## 🏗️ Data Architecture (Medallion Architecture)
+- **Data Ingestion & Orchestration:** Python, Prefect 3
+- **Data Warehouse:** PostgreSQL 15 (schema-isolated layers)
+- **Data Transformation & Quality:** `dbt-postgres` (`dbt build`, seeds, source freshness, FK `relationships`, singular SQL tests)
+- **Web Prototype:** FastAPI, Uvicorn, Vanilla JS/CSS, Canvas PNG export, Web Audio API
+- **Infrastructure:** Docker & Docker Compose (healthchecks, non-root & read-only Wrapped container)
+- **Legacy Reference:** Pandas, Jupyter Notebook (`src/pandas_pipeline_legacy/`)
 
-The data pipeline follows the Medallion Architecture pattern:
+## Architecture Overview
 
-1. **Bronze Layer (Raw):** Python crawler fetches match data from the Henrik API and saves them as raw JSON files.
-2. **Silver Layer (Staging):** A Python script loads the JSON files into a PostgreSQL `raw_matches` table. `dbt` then cleanses, flattens, casts data types, and standardizes the data.
-3. **Gold Layer (Marts):** `dbt` transforms the cleansed data into a **Star Schema** consisting of **9 Dimension tables** (e.g., Maps, Agents, Players, Weapons) and **6 Fact tables** (e.g., Match Summaries, Kill/Assist Events, Damage Events).
-
-## 📂 File Structure
+### 1. Data Warehouse (Layered Medallion Pipeline)
 
 ```text
-valorant/
-├── data/                             # Local data storage (Ignored in git)
-│   ├── raw_json/                     # Raw JSON payloads from the API (Bronze)
-│   ├── pandas_silver_csv/            # Legacy Silver layer CSVs
-│   └── pandas_gold_csv/              # Legacy Gold layer CSVs
-│
-├── dbt/                              # dbt project for modern data transformation
+API (Henrik v4 / future Riot VAL-MATCH-V1)
+  └─▶ Prefect Crawler (atomic state, Retry-After, configurable queue filter)
+        └─▶ Transactional Bronze Loader (commit-before-archive, per-file error isolation)
+              └─▶ PostgreSQL: bronze.raw_matches
+                    └─▶ dbt build
+                          ├── seeds.*         (seed_agent_roles, seed_seasons)
+                          ├── staging.*       (13 views + source freshness check)
+                          ├── intermediate.*  (int_player_match_outcomes: win/loss, KDA, HS%)
+                          └── marts.*         (9 dims + 6 facts + FK & singular tests)
+```
+
+### 2. Valorant Wrapped Prototype (`src/wrapped/`)
+
+A read-only, mobile-first 8-slide recap prototype currently backed by synthetic sample data until Riot production API access and RSO are approved:
+
+- **Riot-Compliant Opt-In Lookup:** `POST /api/v1/profiles/lookup` accepts `Name#Tag` (out of URL logs) and resolves **only** opted-in public accounts. Private and unknown IDs return a uniform `403` Private Profile Gate (anti-enumeration), rate-limited to `20 req / 60s` per IP with bounded memory pruning.
+- **Security Hardening:** Strict `Content-Security-Policy` (`default-src 'self'`), `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, non-root `appuser`, and `read_only: true` Compose container.
+- **Interactive 8-Slide Story:** Cover lineup, signature agent, map rotation, 24h play rhythm clock, volume & win rate, **KDA & dynamic Peak Rank** showcase (color-matched glow), Mode/Agent/Map leaderboard, and collector share cards (`1200×630` post & `1080×1920` story PNGs).
+- **Custom Card Art Picker:** Local-only assets across 4 categories — **Agents (30)**, **Maps (7)**, **Weapon Skins (15)**, and **In-Game Gimmicks & Full Rank Ladder (17)** — plus selectable backdrops (Obsidian, Armory, Night, or any map) behind transparent weapons/emblems.
+
+## Project Structure
+
+```text
+valorant-dwh-project/
+├── .env.example                 # Environment variable template
+├── Makefile                     # Developer shortcuts (up, load, dbt-build, wrapped)
+├── PLAN.md                      # Data Engineering architecture refactoring plan
+├── docker-compose.yml           # PostgreSQL 15 (+ healthcheck) & pgAdmin
+├── docker-compose.wrapped.yml   # Hardened local container for Wrapped prototype
+├── requirements.txt             # Pipeline dependencies
+├── docs/
+│   ├── VALORANT_WRAPPED_PLAN.md # Product roadmap & AWS Free Plan guardrails
+│   └── riot-production-application-draft.md
+├── dbt/
+│   ├── dbt_project.yml          # Per-layer schema config (seeds/staging/intermediate/marts)
+│   ├── profiles.yml             # env_var()-based dev/prod targets
+│   ├── macros/                  # generate_schema_name.sql
+│   ├── seeds/                   # seed_agent_roles.csv, seed_seasons.csv, schema.yml
 │   ├── models/
-│   │   ├── staging/                  # Silver Layer (Data cleansing & flattening)
-│   │   └── marts/                    # Gold Layer (Star Schema: Facts & Dimensions)
-│   ├── dbt_project.yml
-│   └── profiles.yml
-│
-├── src/                              # Source code
-│   ├── crawler/                      # Prefect script for fetching Valorant API
-│   ├── scripts/                      # ELT scripts (load_bronze_to_postgres.py)
-│   └── pandas_pipeline_legacy/       # Archived Pandas notebooks (For reference)
-│       ├── silver_notebooks/         
-│       └── gold_notebooks/           
-│
-├── docker-compose.yml                # PostgreSQL & pgAdmin infrastructure
-└── README.md
+│   │   ├── staging/             # 13 views + sources.yml (freshness SLA)
+│   │   ├── intermediate/        # int_player_match_outcomes.sql + schema.yml
+│   │   └── marts/               # 9 dim_* & 6 fact_* tables + FK relationship tests
+│   └── tests/                   # Singular SQL data quality assertions
+└── src/
+    ├── config.py                # Centralized paths, API & DB env configuration
+    ├── crawler/                 # prefect_crawler.py
+    ├── scripts/                 # load_bronze_to_postgres.py
+    ├── orchestration/           # main_flow.py (Extract -> Load -> dbt build)
+    ├── wrapped/                 # FastAPI app, metrics, RiotMatchSource adapter, static UI & local art
+    └── pandas_pipeline_legacy/  # Archived Pandas reference notebooks
 ```
 
-## 🚀 How to Run
+## Quick Start
 
-**1. Start the Infrastructure**
-Spin up PostgreSQL and pgAdmin using Docker:
+### 1. Configure Environment
+
 ```bash
-docker compose up -d
+cp .env.example .env
+# Edit .env with your HENRIK_API key and optional crawler/DB overrides
 ```
 
-**2. Load Raw Data (Bronze -> Database)**
-Load the locally saved JSON match data into the PostgreSQL raw table:
+### 2. Data Warehouse Pipeline
+
 ```bash
-python src/scripts/load_bronze_to_postgres.py
+make up             # Start PostgreSQL 15 (port 5433) and pgAdmin (port 5050)
+make load           # Load new JSON matches into bronze.raw_matches (commit-before-archive)
+make load-archive   # Also re-upsert files already in data/raw_json/archive/
+make dbt-build      # Run seeds, staging, intermediate, marts, and all 103 checks
+make dbt-freshness  # Check bronze.raw_matches freshness SLA
+make dbt-docs       # Generate and serve dbt lineage docs
 ```
 
-**3. Transform Data (Silver & Gold Layers)**
-Run dbt to build the staging views and mart tables:
+Run the full scheduled orchestration flow:
+
 ```bash
-cd dbt
-dbt run --profiles-dir .
-dbt test --profiles-dir .
+python src/orchestration/main_flow.py
 ```
 
-**4. View Data Lineage**
-Generate and serve the dbt documentation to visualize the data DAG:
+### 3. Valorant Wrapped Web Prototype
+
+Run locally:
+
 ```bash
-dbt docs generate --profiles-dir .
-dbt docs serve --profiles-dir .
+python -m pip install -r src/wrapped/requirements.txt
+make wrapped
 ```
+
+Or run in a hardened container:
+
+```bash
+docker compose -f docker-compose.wrapped.yml up --build
+```
+
+Open <http://127.0.0.1:8000> (API docs at <http://127.0.0.1:8000/docs>).
+
+- Sample opted-in Riot IDs: `OrbitOne#SEA`, `VALKYRIE#BKK`, `KuroSentinel#TH1`
+- Sample private Riot ID (blocked by `403` Private Profile Gate): `HiddenPilot#0000`

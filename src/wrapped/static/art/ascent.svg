@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 720">
+<defs>
+  <linearGradient id="sunset" x2="0" y2="1"><stop stop-color="#753e81"/><stop offset=".52" stop-color="#ff996d"/><stop offset=".72" stop-color="#ffda95"/><stop offset="1" stop-color="#cc6580"/></linearGradient>
+  <linearGradient id="clouds" x2="0.4" y2="1"><stop stop-color="#ffdfa2"/><stop offset="1" stop-color="#ec7c71"/></linearGradient>
+  <g id="roof"><path fill="#ee9471" d="M0 15h75v75H0z"/><path fill="#ac4957" d="M0 15h42v75H0z"/><path fill="#7a3555" d="M-4 15 16-2h48L43 15Z"/><path fill="#ffbf78" d="M43 15 64-2l18 17Z"/><path stroke="#62305a" stroke-width="5" stroke-dasharray="5 6" d="M6 32h35M6 50h35M51 32h20M51 50h20"/></g>
+  <g id="tower">
+    <path fill="#fda66a" d="M-24 0h48l-6 217h-36Z"/><path fill="#af4554" d="M-24 0h29v217h-23Z"/>
+    <path fill="#ffdc8f" d="M-31 0h62v11h-62ZM-26-41h52V0h-52Z"/><path fill="#c7695a" d="M-28-41H5V0h-33Z"/>
+    <path fill="none" stroke="#612950" stroke-width="7" d="M-21-6v-26m10 0v26M0-6v-26m11 0v26m10 0v-26"/>
+    <path fill="#73395b" d="M-33-42 0-132l31 90Z"/><path fill="#f28960" d="M0-132 5-42h26Z"/><path stroke="#ffdf88" stroke-width="3" d="M0-147v20"/>
+  </g>
+  <g id="isle"><path fill="#4f2854" d="M0 0h136l-30 23-13 32-13-5-20 34-28-55Z"/><path fill="#873053" d="M136 0 73 25 60 84l20-34 13 5 13-32Z"/><use href="#roof" transform="translate(24 -49) scale(.56)"/><use href="#roof" transform="translate(66 -62) scale(.7)"/></g>
+</defs>
+<path fill="url(#sunset)" d="M0 0h720v720H0z"/>
+<circle fill="#fff3c0" cx="392" cy="353" r="164"/>
+<circle cx="392" cy="353" r="186" fill="none" stroke="#ffdf9a"/>
+<path fill="url(#clouds)" d="m0 260 252-27-47 18 163-8-201 26ZM720 170 500 212l77 4-140 27 283-25ZM720 326l-149 32 67 5-195 16 277 6ZM0 379l161-28-39 19 205-9-327 46Z"/>
+<use href="#isle" transform="translate(574 290) scale(.75)"/><use href="#isle" transform="translate(221 317) scale(.4)"/>
+<path fill="#713257" d="m606 342 12 12-21 9ZM249 366l-4 14-9-11ZM526 218l19-12 5 24-18 20ZM350 126l22 6-12 19Z"/>
+<path fill="#ba525a" d="M208 480h100v-69q5-50 45-58v-23h9v23q40 8 45 58v69h116l60 46H208Z"/>
+<path fill="#ffb46b" d="M359 357q46 16 48 56h-25Z"/>
+<use href="#tower" transform="translate(461 287) scale(1.18)"/>
+<use href="#roof" x="222" y="424"/><use href="#roof" x="305" y="446"/><use href="#roof" x="411" y="454"/><use href="#roof" x="511" y="428"/>
+<use href="#roof" transform="translate(616 380) scale(1.6)"/>
+<path fill="#602955" d="m120 493 532-8-43 39-5 35-59 28-23-10-37 82-78-52-27 11-59-45-65-10Z"/>
+<path fill="#8c3556" d="m652 485-120 41-47 133 37-82 23 10 59-28 5-35Z"/>
+<path fill="#371d46" d="M720 389 568 471l65 20v65L466 720h254ZM0 463l221 60-40 24 154 173H0Z"/>
+<path fill="#ff985e" d="m720 389-152 82 98-21 54-37Z"/>
+</svg>

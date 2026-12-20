@@ -23,15 +23,15 @@ all_stats AS (
         match_id,
         round_id,
         stat_json -> 'player' ->> 'puuid' AS attacker_puuid,
-        (stat_json ->> 'stats_score')::int AS attacker_score,
-        (stat_json ->> 'stats_kills')::int AS attacker_kills,
+        (stat_json -> 'stats' ->> 'score')::int AS attacker_score,
+        (stat_json -> 'stats' ->> 'kills')::int AS attacker_kills,
         (stat_json ->> 'stayed_in_spawn')::boolean AS stayed_in_spawn,
         (stat_json ->> 'received_penalty')::boolean AS received_penalty,
         (stat_json ->> 'was_afk')::boolean AS was_afk,
         (stat_json -> 'economy' ->> 'loadout_value')::int AS loadout_value,
         (stat_json -> 'economy' ->> 'remaining')::int AS money_remaining,
         -- fillna: armor_id → '0' (เหมือน Pandas: fillna("0"))
-        COALESCE(stat_json -> 'economy' ->> 'armor_id', '0') AS armor_id
+        COALESCE(stat_json -> 'economy' -> 'armor' ->> 'id', '0') AS armor_id
     FROM unnested_stats
 )
 

@@ -3,7 +3,11 @@ version: 2
 sources:
   - name: bronze
     description: "Raw data loaded directly into PostgreSQL"
-    schema: public
+    schema: bronze
     tables:
       - name: raw_matches
         description: "Raw JSON match data from Valorant API"
+        loaded_at_field: loaded_at
+        freshness:
+          warn_after: {count: 24, period: hour}
+          error_after: {count: 72, period: hour}

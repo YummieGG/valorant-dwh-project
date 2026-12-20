@@ -1,23 +1,25 @@
 -- models/marts/dim_weapon.sql
--- Fix Unknown weapon_id → UUID placeholder (เหมือน Gold Layer: .replace('Unknown', UNKNOWN_UUID))
 {{ config(materialized='table') }}
 
 WITH weapons AS (
     SELECT DISTINCT
-        CASE 
-            WHEN weapon_id = 'Unknown' THEN '00000000-0000-0000-0000-000000000000'
-            ELSE weapon_id
-        END AS weapon_id,
-        weapon_name,
-        weapon_type
-    FROM {{ ref('stg_kills') }}
-    WHERE weapon_id IS NOT NULL
+        COALESCE(stat_json -> 'economy' -> 'weapon' ->> 'id', '00000000-0000-0000-0000-000000000000') AS weapon_id,
+        COALESCE(stat_json -> 'economy' -> 'weapon' ->> 'name', 'Unknown') AS weapon_name,
+        COALESCE(stat_json -> 'economy' -> 'weapon' ->> 'type', 'Unknown') AS weapon_type
+    FROM (
+        SELECT jsonb_array_elements(match_data -> 'rounds') -> 'stats' AS stats_array
+        FROM {{ source('bronze', 'raw_matches') }}
+    ) r,
+    jsonb_array_elements(r.stats_array) AS stat_json
+    WHERE stat_json -> 'economy' -> 'weapon' ->> 'id' IS NOT NULL
 )
 
--- ใช้ DISTINCT ON เพื่อให้แน่ใจว่า weapon_id ไม่ซ้ำกัน (เช่น กรณี Unknown หลายประเภทถูกแปลงเป็น UUID เดียวกัน)
 SELECT DISTINCT ON (weapon_id)
     weapon_id,
     weapon_name,
     weapon_type
 FROM weapons
+UNION ALL
+SELECT '00000000-0000-0000-0000-000000000000', 'Unknown', 'Unknown'
+WHERE NOT EXISTS (SELECT 1 FROM weapons WHERE weapon_id = '00000000-0000-0000-0000-000000000000')
 ORDER BY weapon_id, weapon_name

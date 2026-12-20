@@ -1,0 +1,5 @@
+prefect>=3.0.0
+requests
+psycopg2-binary
+dbt-postgres
+python-dotenv

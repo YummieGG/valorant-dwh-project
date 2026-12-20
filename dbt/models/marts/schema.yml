@@ -84,6 +84,26 @@ models:
         tests:
           - not_null
           - unique
+      - name: map_id
+        tests:
+          - relationships:
+              to: ref('dim_map')
+              field: map_id
+      - name: queue_id
+        tests:
+          - relationships:
+              to: ref('dim_queue')
+              field: queue_id
+      - name: season_id
+        tests:
+          - relationships:
+              to: ref('dim_season')
+              field: season_id
+      - name: date_key
+        tests:
+          - relationships:
+              to: ref('dim_date')
+              field: date_key
 
   - name: fact_player_match_performance
     description: "Player match performance fact"
@@ -91,9 +111,30 @@ models:
       - name: match_id
         tests:
           - not_null
+          - relationships:
+              to: ref('fact_match_summary')
+              field: match_id
       - name: puuid
         tests:
           - not_null
+          - relationships:
+              to: ref('dim_player')
+              field: puuid
+      - name: agent_id
+        tests:
+          - relationships:
+              to: ref('dim_agent')
+              field: agent_id
+      - name: tier_id
+        tests:
+          - relationships:
+              to: ref('dim_tier')
+              field: tier_id
+      - name: match_outcome
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['Win', 'Loss', 'Draw', 'Incomplete', 'Unknown']
 
   - name: fact_player_round_stats
     description: "Player round stats fact"

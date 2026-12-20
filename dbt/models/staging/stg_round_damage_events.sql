@@ -24,7 +24,7 @@ unnested_damage AS (
         match_id,
         round_id,
         stat_json -> 'player' ->> 'puuid' AS attacker_puuid,
-        COALESCE(stat_json -> 'economy' ->> 'weapon_id', 'Unknown') AS weapon_id,
+        COALESCE(stat_json -> 'economy' -> 'weapon' ->> 'id', 'Unknown') AS weapon_id,
         jsonb_array_elements(stat_json -> 'damage_events') AS dmg_json
     FROM unnested_stats
     WHERE stat_json -> 'damage_events' IS NOT NULL

@@ -27,15 +27,17 @@ assistant_events AS (
 ),
 
 -- 2. Victims (event_type = 'Victim', target_puuid = NULL)
+-- Source from kills (not assistants) so solo kills without assists are preserved.
 victim_events AS (
     SELECT DISTINCT
-        a.match_id,
-        a.round_id,
-        a.time_in_match_in_ms,
-        a.victim_puuid AS player_puuid,
+        k.match_id,
+        k.round_id,
+        k.time_in_match_in_ms,
+        k.victim_puuid AS player_puuid,
         'Victim' AS event_type,
         NULL::text AS target_puuid
-    FROM assistants a
+    FROM kills k
+    WHERE k.victim_puuid IS NOT NULL
 ),
 
 -- Union all events
@@ -52,9 +54,9 @@ SELECT
     e.time_in_match_in_ms,
     e.player_puuid,
     e.event_type,
-    e.target_puuid,
-    l.location_x,
-    l.location_y
+    COALESCE(e.target_puuid, 'Unknown') AS target_puuid,
+    COALESCE(CAST(l.location_x AS TEXT), 'Unknown') AS location_x,
+    COALESCE(CAST(l.location_y AS TEXT), 'Unknown') AS location_y
 FROM all_events e
 LEFT JOIN locations l
     ON e.match_id = l.match_id

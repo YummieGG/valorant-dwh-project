@@ -16,7 +16,7 @@ SELECT
     EXTRACT(MONTH FROM date_val)::int AS month,
     EXTRACT(DAY FROM date_val)::int AS day,
     EXTRACT(ISODOW FROM date_val)::int AS day_of_week,  -- 1=Mon, 7=Sun
-    TO_CHAR(date_val, 'Day') AS day_name,
+    TO_CHAR(date_val, 'FMDay') AS day_name,
     CASE WHEN EXTRACT(ISODOW FROM date_val) >= 6 THEN 1 ELSE 0 END AS is_weekend,
     EXTRACT(QUARTER FROM date_val)::int AS quarter
 FROM match_dates

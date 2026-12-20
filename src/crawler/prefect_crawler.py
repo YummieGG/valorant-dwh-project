@@ -1,190 +1,219 @@
-import os
 import json
-import time
-import requests
-from datetime import datetime
-from dotenv import load_dotenv
+import os
 import random
+import sys
+import tempfile
+import time
+from datetime import datetime
+from pathlib import Path
 
-os.environ["PREFECT_HOME"] = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), ".prefect")
+import requests
+
+BASE_DIR = Path(__file__).resolve().parent.parent.parent
+if str(BASE_DIR) not in sys.path:
+    sys.path.insert(0, str(BASE_DIR))
+
+os.environ["PREFECT_HOME"] = str(BASE_DIR / "src" / ".prefect")
 from prefect import flow, task
 
-load_dotenv()
-api_key = os.getenv("HENRIK_API")
+from src.config import (
+    ARCHIVE_DIR,
+    CRAWLER_QUEUE_FILTER,
+    DEFAULT_SEED_NAME,
+    DEFAULT_SEED_PUUID,
+    DEFAULT_SEED_REGION,
+    DEFAULT_SEED_TAG,
+    HENRIK_API_KEY,
+    MATCHES_DIR,
+    RAW_JSON_DIR,
+    STATE_FILE,
+    VISITED_FILE,
+)
 
-# กำหนด Path สำหรับเก็บข้อมูลภายในโปรเจกต์
-BASE_DATA_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "data", "raw_json")
-STATE_FILE = os.path.join(BASE_DATA_DIR, "crawler_state.json")
-MATCHES_DIR = os.path.join(BASE_DATA_DIR, "matches")
-VISITED_FILE = os.path.join(BASE_DATA_DIR, "visited_puuids.json")
 
-@task(retries=3, retry_delay_seconds=5, log_prints=True)
-def get_seed_puuid() -> tuple:
-    """ดึง PUUID ตั้งต้นที่จะใช้ขุดข้อมูล"""
-    os.makedirs(BASE_DATA_DIR, exist_ok=True)
-    
-    if os.path.exists(STATE_FILE):
-        with open(STATE_FILE, 'r') as sf:
-            state = json.load(sf)
-        puuid = state.get("last_seed_puuid")
-        region = state.get("last_region")
-        print(f"ดึง Seed ล่าสุดจาก State: {state.get('last_seed_name')}#{state.get('last_seed_tag')} (PUUID: {puuid})")
-    else:
-        # Default Seed หากไม่มีไฟล์สถานะ (คุณ Yummee)
-        puuid = "6ffb4bf1-16b9-5925-a01c-62823e078c5e"
-        region = "ap"
-        print(f"ไม่พบไฟล์สถานะ ใช้ Default Seed (PUUID: {puuid})")
-        
-    return puuid, region
+def _atomic_write_json(path: Path, payload: object, *, indent: int | None = None) -> None:
+    """Write JSON atomically via temp file + os.replace to avoid corrupted state files."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp_name = tempfile.mkstemp(dir=path.parent, prefix=f".{path.name}.", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as tmp_file:
+            json.dump(payload, tmp_file, ensure_ascii=False, indent=indent)
+        os.replace(tmp_name, path)
+    except Exception:
+        if os.path.exists(tmp_name):
+            os.unlink(tmp_name)
+        raise
 
-@task(retries=3, retry_delay_seconds=10, log_prints=True)
-def fetch_and_save_matches(puuid: str, region: str) -> dict:
-    """ดึงข้อมูล Match และทำการเซฟไฟล์ พร้อมกับหา Seed ผู้เล่นคนถัดไป"""
-    os.makedirs(MATCHES_DIR, exist_ok=True)
-    visited_puuids = set()
-    if os.path.exists(VISITED_FILE) and os.path.getsize(VISITED_FILE) > 0:
-        try:
-            with open(VISITED_FILE, 'r') as vf:
-                visited_puuids = set(json.load(vf))
-        except json.JSONDecodeError:
-            print("คำเตือน: ไฟล์ visited_puuids.json โครงสร้างเสียหาย จะรีเซ็ตรายการใหม่")
-    visited_puuids.add(puuid)
-    
-    url = f"https://api.henrikdev.xyz/valorant/v4/by-puuid/matches/{region}/pc/{puuid}?size=30"
-    header = {"Authorization" : api_key}
-    
-    print(f"กำลังส่ง Request ไปยัง Henrik API สำหรับ PUUID: {puuid}")
-    response = requests.get(url, headers=header)
-    
-    if response.status_code != 200:
-        print(f"ดึงข้อมูลล้มเหลว Status code: {response.status_code}")
-        if response.status_code == 404:
-            print(f"ไม่พบผู้เล่น PUUID {puuid} (404) ทำการรีเซ็ตไปใช้ Default Seed เพื่อป้องกันการติดลูป")
-            return {
-                "last_seed_puuid": "6ffb4bf1-16b9-5925-a01c-62823e078c5e",
-                "last_seed_name": "Yummee",
-                "last_seed_tag": "123",
-                "last_region": "ap",
-                "updated_at": datetime.now().isoformat()
-            }
-        if response.status_code == 429:
-            print("ชน Rate Limit! กำลังพัก 30 วินาที...")
-            time.sleep(30)
-        raise Exception(f"API Error: Status {response.status_code}")
-        
-    data = response.json()
-    matches = data.get("data", [])
-    
-    if not matches:
-        print("ไม่พบแมตช์ใหม่สำหรับผู้เล่นคนนี้")
-        return {}
-        
-    # ค้นหา Seed คนถัดไปจากผู้เล่นทั้งหมดใน 30 แมตช์ล่าสุด
-    unvisited_players = {}
-    for match in matches:
-        for p in match.get("players", []):
-            p_uuid = p.get("puuid")
-            if p_uuid and p_uuid not in visited_puuids:
-                unvisited_players[p_uuid] = p
-                
-    unvisited_list = list(unvisited_players.values())
-    
-    next_seed = {}
-    if unvisited_list:
-        # สุ่มเลือกจากกลุ่มผู้เล่นใหม่ที่ไม่เคยขุดเลยจากทั้ง 30 แมตช์
-        chosen_player = random.choice(unvisited_list)
-        next_seed = {
-            "last_seed_puuid": chosen_player.get("puuid"),
-            "last_seed_name": chosen_player.get("name"),
-            "last_seed_tag": chosen_player.get("tag"),
-            "last_region": region,
-            "updated_at": datetime.now().isoformat()
-        }
-        print(f"พบ Seed คนถัดไป: {next_seed['last_seed_name']}#{next_seed['last_seed_tag']} (จากตัวเลือกใหม่ {len(unvisited_list)} คน)")
-    else:
-        # หากทุกคนใน 30 แมตช์เคยขุดหมดแล้ว (ยากมากๆ)
-        print("คำเตือน: ผู้เล่นทุกคนในประวัติถูกขุดไปหมดแล้ว จะใช้การสุ่มคนซ้ำเพื่อประคองระบบ")
-        fallback_players = matches[0].get("players", []) if matches else []
-        if fallback_players:
-            chosen_player = random.choice(fallback_players)
-            next_seed = {
-                "last_seed_puuid": chosen_player.get("puuid"),
-                "last_seed_name": chosen_player.get("name"),
-                "last_seed_tag": chosen_player.get("tag"),
-                "last_region": region,
-                "updated_at": datetime.now().isoformat()
-            }
-        else:
-            print("ไม่พบผู้เล่นใดๆ เลยในประวัติ")
 
-    # บันทึกข้อมูลแมตช์ที่เป็นโหมด Competitive
-    saved_count = 0
-    sel_cols = ['metadata', 'players', 'teams', 'rounds', 'kills']
-    for item in matches:
-        # 1. เช็คโหมดตั้งแต่แรกสุด ถ้าไม่ใช่โหมดแข่งขันจริง (Competitive) ให้ข้ามทันที
-        if item.get("metadata", {}).get("queue", {}).get("id") != 'competitive':
-            continue
-            
-        # 2. ฟิลเตอร์คอลัมน์ข้อมูลเฉพาะแมตช์ที่เราจะนำไปใช้จริง
-        filter_cols = {}
-        for col in sel_cols:
-            if col in item:
-                filter_cols[col] = item[col]
-        filter_cols["create_date"] = datetime.now().isoformat()
-        
-        # 3. ตรวจสอบการซ้ำและเซฟไฟล์
-        match_id = item["metadata"]["match_id"]
-        filename = os.path.join(MATCHES_DIR, f"matches_{match_id}.json")
-        if os.path.exists(filename):
-            continue
-            
-        with open(filename, 'w', encoding='utf-8') as file:
-            json.dump(filter_cols, file, ensure_ascii=False, indent=4)
-        saved_count += 1
-            
-    print(f"บันทึกไฟล์แมตช์ Competitive สำเร็จทั้งหมด {saved_count} ไฟล์")
-    # 4. บันทึกรายชื่อผู้เล่นที่ถูกขุดแล้วลงไฟล์ json
-    with open(VISITED_FILE, 'w') as vf:
-        json.dump(list(visited_puuids), vf, indent=4)
+def _default_seed() -> dict:
+    if not DEFAULT_SEED_PUUID:
+        raise RuntimeError(
+            "No crawler state found and DEFAULT_SEED_PUUID is not set in environment."
+        )
+    return {
+        "last_seed_puuid": DEFAULT_SEED_PUUID,
+        "last_seed_name": DEFAULT_SEED_NAME or "seed",
+        "last_seed_tag": DEFAULT_SEED_TAG or "0000",
+        "last_region": DEFAULT_SEED_REGION,
+        "updated_at": datetime.now().isoformat(),
+    }
 
-    return next_seed
+
+def _parse_retry_after(value: str | None, fallback: int = 30) -> int:
+    if not value:
+        return fallback
+    try:
+        seconds = int(value)
+    except ValueError:
+        return fallback
+    return max(1, min(300, seconds))
+
 
 @task(log_prints=True)
-def update_state(next_seed: dict):
-    """อัปเดตไฟล์สถานะด้วยข้อมูลผู้เล่นใหม่"""
+def get_seed_puuid() -> tuple[str, str]:
+    """Read the last crawler seed PUUID from state file or env default."""
+    RAW_JSON_DIR.mkdir(parents=True, exist_ok=True)
+
+    if STATE_FILE.exists() and STATE_FILE.stat().st_size > 0:
+        try:
+            with STATE_FILE.open("r", encoding="utf-8") as sf:
+                state = json.load(sf)
+            puuid = state.get("last_seed_puuid")
+            region = state.get("last_region") or DEFAULT_SEED_REGION
+            if puuid:
+                print(
+                    f"Loaded seed from state: {state.get('last_seed_name')}#"
+                    f"{state.get('last_seed_tag')} (PUUID: {puuid})"
+                )
+                return puuid, region
+        except (OSError, json.JSONDecodeError) as exc:
+            print(f"Warning: state file corrupted ({exc}); falling back to default seed.")
+
+    seed = _default_seed()
+    print(f"Using default seed from environment (PUUID: {seed['last_seed_puuid']})")
+    return seed["last_seed_puuid"], seed["last_region"]
+
+
+@task(log_prints=True)
+def fetch_and_save_matches(puuid: str, region: str) -> dict:
+    """Fetch matches from Henrik API, save new match JSON files, and choose next seed."""
+    if not HENRIK_API_KEY:
+        raise RuntimeError("HENRIK_API is not set in environment.")
+
+    MATCHES_DIR.mkdir(parents=True, exist_ok=True)
+    visited_puuids: set[str] = set()
+    if VISITED_FILE.exists() and VISITED_FILE.stat().st_size > 0:
+        try:
+            with VISITED_FILE.open("r", encoding="utf-8") as vf:
+                loaded = json.load(vf)
+                if isinstance(loaded, list):
+                    visited_puuids = set(loaded)
+        except (OSError, json.JSONDecodeError):
+            print("Warning: visited_puuids.json corrupted; starting fresh.")
+    visited_puuids.add(puuid)
+
+    url = f"https://api.henrikdev.xyz/valorant/v4/by-puuid/matches/{region}/pc/{puuid}?size=30"
+    headers = {"Authorization": HENRIK_API_KEY}
+
+    response = None
+    for attempt in range(1, 4):
+        print(f"Requesting Henrik API for PUUID {puuid} (attempt {attempt}/3)")
+        response = requests.get(url, headers=headers, timeout=15)
+        if response.status_code == 429 and attempt < 3:
+            wait_seconds = _parse_retry_after(response.headers.get("Retry-After"))
+            print(f"Rate limited (429). Sleeping {wait_seconds}s per Retry-After...")
+            time.sleep(wait_seconds)
+            continue
+        if response.status_code >= 500 and attempt < 3:
+            wait_seconds = 5 * attempt
+            print(f"Server error ({response.status_code}). Retrying in {wait_seconds}s...")
+            time.sleep(wait_seconds)
+            continue
+        break
+
+    assert response is not None
+    if response.status_code == 404:
+        print(f"Player PUUID {puuid} not found (404); resetting to default seed if configured.")
+        return _default_seed() if DEFAULT_SEED_PUUID else {}
+    if response.status_code in (400, 401, 403):
+        raise RuntimeError(f"Non-retryable API error: HTTP {response.status_code}")
+    if response.status_code != 200:
+        raise RuntimeError(f"API error: HTTP {response.status_code}")
+
+    data = response.json()
+    matches = data.get("data", [])
+    if not matches:
+        print("No matches returned for this player.")
+        return {}
+
+    unvisited_players: dict[str, dict] = {}
+    for match in matches:
+        for player in match.get("players", []):
+            p_uuid = player.get("puuid")
+            if p_uuid and p_uuid not in visited_puuids:
+                unvisited_players[p_uuid] = player
+
+    next_seed: dict = {}
+    candidates = list(unvisited_players.values()) or (matches[0].get("players", []) if matches else [])
+    if candidates:
+        chosen = random.choice(candidates)
+        next_seed = {
+            "last_seed_puuid": chosen.get("puuid"),
+            "last_seed_name": chosen.get("name"),
+            "last_seed_tag": chosen.get("tag"),
+            "last_region": region,
+            "updated_at": datetime.now().isoformat(),
+        }
+        label = "new" if unvisited_players else "fallback"
+        print(
+            f"Selected next {label} seed: {next_seed['last_seed_name']}#"
+            f"{next_seed['last_seed_tag']}"
+        )
+
+    saved_count = 0
+    sel_cols = ("metadata", "players", "teams", "rounds", "kills")
+    for item in matches:
+        queue_id = str(item.get("metadata", {}).get("queue", {}).get("id") or "").lower()
+        if CRAWLER_QUEUE_FILTER and queue_id != CRAWLER_QUEUE_FILTER:
+            continue
+
+        match_id = item.get("metadata", {}).get("match_id")
+        if not match_id:
+            continue
+
+        filename = f"matches_{match_id}.json"
+        target_path = MATCHES_DIR / filename
+        archive_path = ARCHIVE_DIR / filename
+        if target_path.exists() or archive_path.exists():
+            continue
+
+        filtered = {col: item[col] for col in sel_cols if col in item}
+        filtered["create_date"] = datetime.now().isoformat()
+        _atomic_write_json(target_path, filtered, indent=4)
+        saved_count += 1
+
+    print(f"Saved {saved_count} new match JSON files.")
+    _atomic_write_json(VISITED_FILE, sorted(visited_puuids), indent=4)
+    return next_seed
+
+
+@task(log_prints=True)
+def update_state(next_seed: dict) -> None:
+    """Persist the next crawler seed atomically."""
     if next_seed:
-        with open(STATE_FILE, "w") as sf:
-            json.dump(next_seed, sf)
-        print(f"อัปเดตไฟล์สถานะเรียบร้อย: {next_seed['last_seed_name']}#{next_seed['last_seed_tag']}")
+        _atomic_write_json(STATE_FILE, next_seed)
+        print(
+            f"Updated state: {next_seed['last_seed_name']}#{next_seed['last_seed_tag']}"
+        )
+
 
 @flow(name="Valorant DWH Crawler Flow", log_prints=True)
-def valorant_crawler_flow():
-    """Flow หลักของระบบขุดข้อมูล"""
+def valorant_crawler_flow() -> None:
+    """Main crawler flow."""
     puuid, region = get_seed_puuid()
     next_seed = fetch_and_save_matches(puuid, region)
     update_state(next_seed)
 
-if __name__ == "__main__":
 
-    LOOP_DELAY_SECONDS = 3
-    
-    print("==================================================")
-    print("  เริ่มทำงานบอทขุดข้อมูล Valorant (Prefect Version)")
-    print(f"  รอบการขุด: วนลูปทุกๆ {LOOP_DELAY_SECONDS} วินาที")
-    print("  วิธีกดหยุด: กดปุ่ม Ctrl + C ที่หน้าจอ Terminal")
-    print("==================================================")
-    
-    try:
-        while True:
-            try:
-                valorant_crawler_flow()
-            except Exception as e:
-                print(f"[!] เกิดข้อผิดพลาดใน Flow หลัก (เช่น เน็ตหลุด หรือ API ล่ม): {e}")
-                print("--- จะพยายามเริ่มใหม่ในอีก 10 วินาที ---")
-                time.sleep(10)
-                continue
-                
-            print(f"--- พักเครื่อง {LOOP_DELAY_SECONDS} วินาทีเพื่อรอเริ่มรอบถัดไป ---")
-            time.sleep(LOOP_DELAY_SECONDS)
-    except KeyboardInterrupt:
-        print("\n[!] ได้รับคำสั่งหยุดระบบ... ปิดบอทขุดข้อมูลเรียบร้อย!")
+if __name__ == "__main__":
+    valorant_crawler_flow()

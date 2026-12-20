@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0f1923">
+  <title>VALORANT Wrapped · Year in Play</title>
+  <link rel="icon" href="/static/art/mark.svg">
+  <link rel="preload" href="/static/fonts/ibm-plex-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/static/fonts/ibm-plex-sans-thai-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/static/fonts/ibm-plex-sans-thai-700.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/static/app.css?v=protocol-9">
+  <script type="module" src="/static/app.js?v=protocol-9"></script>
+</head>
+<body>
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 3v18l15-9z"/></symbol>
+    <symbol id="pause" viewBox="0 0 24 24"><path stroke-width="4" d="M8 5v14m8-14v14"/></symbol>
+    <symbol id="palette" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="1"/><path d="m4 17 6-6 4 4 3-3 4 4"/><circle cx="15.5" cy="8.5" r="1.5"/></symbol>
+    <symbol id="pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol>
+    <symbol id="calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="1"/><path d="M7 3v4m10-4v4M3 10h18M7 15h2m4 0h2"/></symbol>
+    <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></symbol>
+    <symbol id="expand" viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+    <symbol id="replay" viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 1 7"/></symbol>
+    <symbol id="star" viewBox="0 0 32 32"><path fill="currentColor" fill-rule="evenodd" stroke="none" d="M16 1 29 16 16 31 3 16Z M16 8.5 22.5 16 16 23.5 9.5 16Z"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+    <symbol id="download" viewBox="0 0 24 24"><path d="M12 2v14m-6-6 6 6 6-6M3 16v5h18v-5"/></symbol>
+    <symbol id="share" viewBox="0 0 24 24"><path d="M4 13v7h16v-7M12 15V3m-5 5 5-5 5 5"/></symbol>
+    <symbol id="chevron" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></symbol>
+    <symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10v1"/></symbol>
+    <symbol id="grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></symbol>
+  </svg>
+  <div class="shell">
+    <header>
+      <a href="/" class="brand"><img src="/static/art/mark.svg" alt=""><span>YEAR IN PLAY</span></a>
+      <div class="tools">
+        <button id="sound-toggle" class="icon-button" aria-pressed="false" aria-label="เสียงเอฟเฟกต์" title="เปิดเสียงเอฟเฟกต์"><span class="waveform" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></button>
+        <button id="profile-button" aria-haspopup="dialog" aria-label="เลือกโปรไฟล์และปี">
+          <span class="avatar" aria-hidden="true"></span><strong id="cover-display-name">โปรไฟล์</strong><span id="region"></span>
+          <svg aria-hidden="true"><use href="#chevron"/></svg>
+        </button>
+      </div>
+    </header>
+    <main>
+      <div id="error-message" role="alert" hidden><span></span> <button id="retry">ลองอีกครั้ง</button></div>
+      <section class="story-wrap" aria-label="VALORANT Wrapped">
+        <div id="story-viewport" class="stage" tabindex="0" aria-label="สรุปปีของคุณ">
+          <div class="hud-frame" aria-hidden="true">
+            <span class="corner tl"></span><span class="corner tr"></span>
+            <span class="corner bl"></span><span class="corner br"></span>
+          </div>
+          <article class="story-slide slide-cover is-active" aria-labelledby="cover-title" data-title="เริ่มต้น">
+            <div class="lineup" aria-hidden="true"></div>
+            <div class="orbit" aria-hidden="true"></div>
+            <div class="content">
+              <p class="eyebrow"><svg aria-hidden="true"><use href="#star"/></svg> 01 · YEAR IN PLAY <i></i> <span id="cover-year">2026</span></p>
+              <h1 id="cover-title">VALORANT<br><span>WRAPPED</span></h1>
+              <p class="lede" id="cover-copy">กำลังเตรียมสรุปปีของคุณ…</p>
+              <div class="cover-actions">
+                <button class="primary" id="start" disabled><svg aria-hidden="true"><use href="#play"/></svg> เริ่มดู Wrapped</button>
+                <button id="cover-audio" aria-pressed="false" aria-label="เสียงประกอบ">
+                  <span class="waveform" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+                  <strong>เปิดเสียง</strong>
+                </button>
+              </div>
+            </div>
+            <div class="signature" aria-hidden="true"><span></span> <span id="squad-size"></span></div>
+          </article>
+          <article class="story-slide slide-agent" aria-labelledby="agent-story-heading" data-title="เอเจนต์คู่ใจ" hidden>
+            <img class="scene feature" alt="">
+            <span class="ghost-word" id="agent-ghost" aria-hidden="true"></span>
+            <span class="rank-stamp" aria-hidden="true"></span>
+            <div class="content">
+              <p class="eyebrow" id="agent-rank"></p>
+              <p class="kicker" id="agent-copy"></p>
+              <h2 id="agent-story-heading" aria-live="polite" class="display"></h2>
+              <div class="stats">
+                <div><strong id="agent-story-count"></strong>แมตช์</div>
+                <div><strong id="agent-story-share"></strong>สัดส่วนที่เลือก</div>
+                <div><strong id="agent-wins"></strong>อัตราชนะ</div>
+              </div>
+              <div class="selector">
+                <p class="rail-title">เอเจนต์ที่คุณเล่น</p>
+                <div class="picks" role="group" aria-label="เลือกดูสถิติเอเจนต์ที่คุณเล่น"></div>
+              </div>
+            </div>
+          </article>
+          <article class="story-slide slide-home" aria-labelledby="top-map" data-title="แผนที่" hidden>
+            <img class="scene landscape" alt="">
+            <div class="content">
+              <p class="eyebrow"><svg aria-hidden="true"><use href="#pin"/></svg> 03 · MAP ROTATION</p>
+              <p class="kicker" id="map-rank"></p>
+              <h2 id="top-map" class="display" aria-live="polite"></h2>
+              <div class="stats">
+                <div><strong id="top-map-count"></strong>แมตช์</div>
+                <div><strong id="map-share"></strong>สัดส่วนที่เจอ</div>
+                <div><strong id="map-wins"></strong>อัตราชนะ</div>
+              </div>
+              <div class="selector">
+                <p class="rail-title">แผนที่ที่คุณเล่น</p>
+                <div class="map-reel" role="group" aria-label="เลือกแผนที่"></div>
+              </div>
+            </div>
+          </article>
+          <article class="story-slide slide-rhythm" aria-labelledby="rhythm-title" data-title="เวลาเล่น" hidden>
+            <button id="open-clock" aria-haspopup="dialog">
+              <span id="hour-spark" aria-hidden="true"></span>
+              <span>ดูทั้ง 24 ชั่วโมง</span>
+              <svg aria-hidden="true"><use href="#arrow"/></svg>
+            </button>
+            <div class="content">
+              <p class="eyebrow"><svg aria-hidden="true"><use href="#clock"/></svg> 04 · PRIME TIME</p>
+              <p class="kicker">ช่วงที่คุณเริ่มเกมบ่อยที่สุด</p>
+              <h2 id="rhythm-title"><span id="peak-period"></span></h2>
+              <p class="time-note" id="period-copy"></p>
+              <div class="plot">
+                <p class="plot-title"><strong id="weekday-readout" aria-live="polite"></strong><span id="profile-timezone"></span></p>
+                <div class="histogram" id="week-chart" role="group" aria-label="จำนวนแมตช์แยกตามวัน"></div>
+              </div>
+            </div>
+          </article>
+          <article class="story-slide slide-volume is-light" aria-labelledby="volume-title" data-title="แมตช์และชัยชนะ" hidden>
+            <div class="record">
+              <span>WIN RATE</span><strong id="stat-win-rate"></strong>
+              <div class="record-track" aria-hidden="true"></div>
+              <div id="stat-record"></div>
+            </div>
+            <div class="content">
+              <p class="eyebrow"><svg aria-hidden="true"><use href="#calendar"/></svg> 05 · TIME IN GAME</p>
+              <p class="kicker">รวมทุกโหมด ปีนี้คุณเล่นไป</p>
+              <h2 id="volume-title"><span id="stat-matches"></span> แมตช์</h2>
+              <div class="stats">
+                <div><strong id="stat-days"></strong>วันที่เล่น</div>
+                <div><strong id="stat-hours"></strong><span id="stat-hours-note"></span></div>
+                <div><strong id="stat-average"></strong>เฉลี่ยต่อแมตช์</div>
+              </div>
+              <div class="plot">
+                <p class="plot-title"><strong id="month-readout" aria-live="polite"></strong><span id="plot-year"></span></p>
+                <div class="histogram" id="month-chart" role="group" aria-label="จำนวนแมตช์แยกตามเดือน"></div>
+              </div>
+            </div>
+          </article>
+          <article class="story-slide slide-performance" aria-labelledby="performance-title" data-title="สถิติ KDA" hidden>
+            <div class="prism peak-rank-panel" aria-live="polite">
+              <div class="peak-rank-ring" aria-hidden="true"></div>
+              <img id="peak-rank-icon" alt="">
+              <span class="peak-rank-label">PEAK RANK</span>
+              <strong id="peak-rank-name">—</strong>
+              <span class="peak-rank-year" id="peak-rank-year"></span>
+            </div>
+            <div class="content">
+              <p class="eyebrow">06 · COMBAT SCOREBOARD</p>
+              <p class="kicker" id="completed-copy"></p>
+              <h2 id="performance-title"><span id="stat-kda"></span> KDA</h2>
+              <div class="switcher" id="kda-switch" role="group" aria-label="การแสดงสถิติ">
+                <button aria-pressed="true">ยอดรวม</button><button aria-pressed="false">เฉลี่ยต่อแมตช์</button>
+              </div>
+              <div class="stats" aria-live="polite">
+                <div><strong id="stat-kills"></strong>KILLS</div>
+                <div><strong id="stat-deaths"></strong>DEATHS</div>
+                <div><strong id="stat-assists"></strong>ASSISTS</div>
+              </div>
+            </div>
+          </article>
+          <article class="story-slide slide-rotation" aria-labelledby="rotation-title" data-title="สัดส่วนการเล่น" hidden>
+            <div class="content">
+              <section class="mix-intro">
+                <p class="eyebrow">07 · QUEUE MATRIX</p>
+                <h2 id="rotation-title">คุณเข้าคิว<br>โหมดไหนบ่อยสุด?</h2>
+                <div class="mix-hero"><strong id="top-pick"></strong><span id="pick-note"></span></div>
+              </section>
+              <section class="ranking">
+                <div class="switcher" id="breakdown-switch" role="group" aria-label="เลือกหมวดสถิติ">
+                  <button aria-pressed="true">โหมด</button><button aria-pressed="false">เอเจนต์</button><button aria-pressed="false">แผนที่</button>
+                </div>
+                <div id="breakdown" tabindex="0" role="region" aria-label="อันดับตามจำนวนแมตช์" aria-live="polite"></div>
+              </section>
+            </div>
+          </article>
+          <article class="story-slide slide-end" aria-labelledby="end-title" data-title="การ์ดสรุป" hidden>
+            <div class="content">
+              <p class="eyebrow"><svg aria-hidden="true"><use href="#star"/></svg> 08 · GG, WELL PLAYED</p>
+              <h2 id="end-title">จบปีนี้<br><span>เจอกันคิวหน้า</span></h2>
+              <p id="end-story-copy" class="lede"></p>
+              <div class="switcher" id="style-switch" role="group" aria-label="เลือกสไตล์การ์ด">
+                <button aria-pressed="true">Radianite</button><button aria-pressed="false">Alabaster</button><button aria-pressed="false">Protocol</button>
+              </div>
+              <div class="card-actions">
+                <button id="share-button" class="primary" aria-haspopup="dialog" disabled><svg aria-hidden="true"><use href="#download"/></svg> บันทึกการ์ด</button>
+                <button id="customize" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#palette"/></svg> เปลี่ยนภาพ</button>
+              </div>
+              <small>เลือกได้ทั้งโพสต์และสตอรี · ซ่อน Riot ID</small>
+            </div>
+            <button id="card-preview" aria-label="ขยายการ์ดสรุป" aria-haspopup="dialog">
+              <canvas id="recap" width="1200" height="630" role="img" aria-label="การ์ดสรุปประจำปี"></canvas>
+              <svg aria-hidden="true"><use href="#expand"/></svg>
+            </button>
+          </article>
+        </div>
+        <nav aria-label="ควบคุมสไลด์">
+          <button id="chapter-button" aria-haspopup="dialog" aria-label="เลือกบทและตั้งค่าการเล่น" title="เลือกบทและตั้งค่าการเล่น" disabled>
+            <svg aria-hidden="true"><use href="#grid"/></svg><span id="slide-count" aria-live="polite"></span>
+          </button>
+          <button id="playback" class="icon-button" aria-label="เล่นอัตโนมัติ" disabled><svg aria-hidden="true"><use href="#play"/></svg></button>
+          <button id="previous-slide" class="icon-button" aria-label="สไลด์ก่อนหน้า"><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+          <div id="story-progress" aria-label="เลือกสไลด์"></div>
+          <button id="next-slide" class="icon-button" aria-label="สไลด์ถัดไป"><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+        </nav>
+        <div class="data-ribbon" role="status">
+          <span id="sample-tag"></span><span id="coverage-copy"></span>
+          <button id="consent-preview-button" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#info"/></svg> ข้อมูลและความเป็นส่วนตัว</button>
+        </div>
+      </section>
+    </main>
+    <footer>VALORANT Wrapped เป็นผลงานของแฟนเกมที่จัดทำขึ้นโดยอิสระ และไม่ได้รับการรับรองจาก Riot Games</footer>
+  </div>
+  <div id="feedback" role="status"></div>
+  <dialog id="chapters" aria-labelledby="chapters-title">
+    <button class="icon-button close" aria-label="ปิด"><svg aria-hidden="true"><use href="#close"/></svg></button>
+    <p class="eyebrow">STORY PLAYER</p>
+    <h2 id="chapters-title">เลือกช่วงที่อยากดู</h2>
+    <div id="chapter-grid"></div>
+    <div class="player-options">
+      <div class="volume-control">
+        <label for="volume">เสียงเอฟเฟกต์ <output id="volume-level" for="volume">ปิด</output></label>
+        <input type="range" id="volume" min="0" max="100" value="45" step="1">
+      </div>
+      <div id="speed-control">
+        <p>ความเร็วในการเล่น</p>
+        <div id="speed-switch" class="switcher" role="group" aria-label="ความเร็วในการเล่น">
+          <button aria-pressed="false">0.75×</button><button aria-pressed="true">1×</button><button aria-pressed="false">1.5×</button>
+        </div>
+      </div>
+    </div>
+    <p class="shortcut-hint">ใช้ ← → เปลี่ยนหน้า · Space เล่นหรือหยุด</p>
+  </dialog>
+  <dialog id="clock-dialog" aria-labelledby="clock-title">
+    <button class="icon-button close" aria-label="ปิด"><svg aria-hidden="true"><use href="#close"/></svg></button>
+    <p class="eyebrow">24H ACTIVITY</p>
+    <h2 id="clock-title">คุณเริ่มเกมตอนไหน?</h2>
+    <div class="hour-clock">
+      <div class="quadrants" aria-hidden="true"><span>00</span><span>06</span><span>12</span><span>18</span></div>
+      <div id="hour-ring" role="group" aria-label="ชั่วโมงที่เริ่มเกม"></div>
+      <div class="clock-face" aria-live="polite">
+        <span id="hour-status"></span>
+        <strong id="hour-label"></strong>
+        <span id="hour-count"></span>
+      </div>
+    </div>
+    <label for="hour-picker">เลื่อนดูทีละชั่วโมง <span id="hour-zone"></span></label>
+    <input type="range" id="hour-picker" min="0" max="23" step="1" value="0">
+    <div class="scale" aria-hidden="true"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>23:00</span></div>
+  </dialog>
+  <dialog id="preview-dialog" aria-label="ตัวอย่างการ์ดและขนาดภาพ">
+    <button class="icon-button close" aria-label="ปิด"><svg aria-hidden="true"><use href="#close"/></svg></button>
+    <div class="switcher" id="format-switch" role="group" aria-label="สัดส่วนภาพ">
+      <button aria-pressed="true">โพสต์แนวนอน</button><button aria-pressed="false">สตอรี 9:16</button>
+    </div>
+    <div class="proof"><img id="full-card" alt=""></div>
+    <div class="export-actions">
+      <button id="export-card" class="primary"><svg aria-hidden="true"><use href="#download"/></svg> <span>บันทึก PNG</span></button>
+      <button id="native-share" class="secondary-action" hidden><svg aria-hidden="true"><use href="#share"/></svg> <span>แชร์การ์ด</span></button>
+    </div>
+    <p role="status" id="export-status"></p>
+  </dialog>
+  <dialog id="art-dialog" aria-labelledby="art-title">
+    <button class="icon-button close" aria-label="ปิด"><svg aria-hidden="true"><use href="#close"/></svg></button>
+    <p class="eyebrow">CARD ART</p>
+    <h2 id="art-title">เลือกภาพบนการ์ด</h2>
+    <p>เลือกเอเจนต์ แผนที่ สกินอาวุธ หรือกิมมิคในเกมได้เลย สถิติบนการ์ดจะยังเป็นของคุณ</p>
+    <div class="switcher" id="art-category-switch" role="group" aria-label="หมวดภาพบนการ์ด">
+      <button type="button" aria-pressed="true">เอเจนต์</button>
+      <button type="button" aria-pressed="false">แผนที่</button>
+      <button type="button" aria-pressed="false">อาวุธ / สกิน</button>
+      <button type="button" aria-pressed="false">กิมมิคในเกม</button>
+    </div>
+    <div id="art-bg-picker" hidden>
+      <p class="art-bg-label">พื้นหลังด้านหลังภาพ</p>
+      <div id="art-bg-options" role="group" aria-label="เลือกพื้นหลังด้านหลังกิมมิคหรืออาวุธ"></div>
+    </div>
+    <div class="gallery" data-category="agents"></div>
+  </dialog>
+  <dialog id="profile-dialog" aria-labelledby="profile-title">
+    <button class="icon-button close" aria-label="ปิด"><svg aria-hidden="true"><use href="#close"/></svg></button>
+    <p class="eyebrow">PLAYER SELECT</p>
+    <h2 id="profile-title">เลือกโปรไฟล์และปี</h2>
+    <p>ค้นหาด้วย Riot ID (เฉพาะบัญชีที่ Opt-In ผ่าน RSO แล้ว) หรือเลือกจากโปรไฟล์จำลองด้านล่าง</p>
+    <div id="riot-lookup-box">
+      <label for="riot-id-input">ค้นหาด้วย Riot ID (Name#Tag)</label>
+      <div class="lookup-row">
+        <input id="riot-id-input" type="text" placeholder="เช่น OrbitOne#SEA" autocomplete="off" spellcheck="false">
+        <button id="riot-lookup-button" type="button" class="secondary-action">ค้นหา</button>
+      </div>
+      <p class="lookup-hint">ตัวอย่างที่เปิดสิทธิ์แล้ว: OrbitOne#SEA · VALKYRIE#BKK · KuroSentinel#TH1 | ตัวอย่างโปรไฟล์ส่วนตัว: HiddenPilot#0000</p>
+    </div>
+    <div id="private-profile-gate" role="alert" hidden>
+      <strong>โปรไฟล์นี้เป็นส่วนตัว</strong>
+      <p>เจ้าของบัญชียังไม่ได้ยืนยันตัวตนและเปิดสิทธิ์ผ่าน Riot Sign On (RSO) ตามนโยบายของ Riot Games ระบบจะไม่แสดงสถิติของผู้ที่ยังไม่ยินยอม</p>
+      <button id="open-rso-from-gate" type="button" class="secondary-action">ดูขั้นตอนการเปิดสิทธิ์ (RSO Preview)</button>
+    </div>
+    <form id="profile-form">
+      <div id="profile-directory" role="group" aria-label="โปรไฟล์ตัวอย่าง"></div>
+      <label for="year-select">ปีที่ต้องการดู (ค.ศ.)</label>
+      <input id="year-select" type="number" min="2000" max="2100" value="2026" required>
+      <p id="profile-error" role="alert" hidden></p>
+      <button id="load-button" type="submit" class="primary">ดู Wrapped</button>
+    </form>
+  </dialog>
+  <dialog id="consent-dialog" aria-labelledby="consent-title">
+    <button class="icon-button close" aria-label="ปิด"><svg aria-hidden="true"><use href="#close"/></svg></button>
+    <p class="eyebrow">PRIVACY PREVIEW</p>
+    <h2 id="consent-title">ใครดูสถิติของคุณได้บ้าง?</h2>
+    <p>ตอนนี้เว็บไซต์ใช้ข้อมูลจำลองเท่านั้น หน้านี้ให้ลองดูขั้นตอนการยินยอม ยังไม่มีการเชื่อมบัญชีจริง</p>
+    <h3>เมื่อเปิดให้เชื่อมบัญชีผ่าน Riot Sign On</h3>
+    <ul>
+      <li>คุณจะยืนยันตัวตนกับ Riot โดยตรง เราไม่รับรหัสผ่านของคุณ</li>
+      <li>เมื่อยินยอม เราจะสรุปแมตช์ที่ Riot ส่งให้และอัปเดตวันละครั้ง ประวัติอาจไม่ครบทั้งปี</li>
+      <li>ทุกคนจะเห็นชื่อแสดงผลและสถิติในรายชื่อผู้เล่น เราจะซ่อน Riot ID และคุณเลือกได้ว่าจะแชร์การ์ดหรือไม่</li>
+      <li>เมื่อยกเลิกการเชื่อมบัญชี เราจะหยุดอัปเดตและซ่อนโปรไฟล์</li>
+    </ul>
+    <label class="check"><input id="consent-preview-check" type="checkbox">ฉันเข้าใจว่าหลังให้ความยินยอม ทุกคนจะดูโปรไฟล์และสถิติของฉันได้</label>
+    <button id="consent-preview-continue" class="primary" disabled>ลองดูขั้นตอนถัดไป</button>
+    <p id="consent-preview-result" role="status" hidden>ขั้นตอนถัดไปจะพาไปยังหน้าเข้าสู่ระบบของ Riot ตัวอย่างนี้จบที่นี่ บัญชีของคุณยังไม่ได้เชื่อมต่อ</p>
+  </dialog>
+</body>
+</html>
