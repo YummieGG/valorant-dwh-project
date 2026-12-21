@@ -1,0 +1,20 @@
+FROM python:3.12-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PREFECT_SERVER_EPHEMERAL_ENABLED=true
+
+WORKDIR /app
+
+COPY requirements.txt ./requirements.txt
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY src/config.py ./src/config.py
+COPY src/crawler ./src/crawler
+COPY src/scripts ./src/scripts
+COPY src/orchestration ./src/orchestration
+COPY dbt ./dbt
+
+RUN mkdir -p /app/data/raw_json/matches /app/data/raw_json/archive
+
+CMD ["python", "src/scripts/load_bronze_to_postgres.py"]
