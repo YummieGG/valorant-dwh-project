@@ -4,7 +4,7 @@
 
 An end-to-end data engineering project that extracts Valorant match data, loads it into PostgreSQL with schema isolation, transforms it via `dbt` into a layered Star Schema (`bronze` → `seeds` → `staging` → `intermediate` → `marts`), and pairs it with a Riot-policy-compliant **Valorant Wrapped** web prototype deployed on AWS EC2.
 
-> **Live Demo (AWS EC2 Free Plan — `ap-south-1`):** http://13.202.139.134:8000 *(Health: `/api/v1/health`)*  
+> **Live Demo (AWS EC2 Free Plan — `ap-south-1`, Caddy HTTPS):** https://13-202-139-134.sslip.io *(Health: `/api/v1/health`)*  
 > **Plans & Docs:** [Architecture Plan (`PLAN.md`)](./PLAN.md) · [Product Plan (`docs/VALORANT_WRAPPED_PLAN.md`)](./docs/VALORANT_WRAPPED_PLAN.md) · [AWS Deploy Guide (`docs/AWS_DEPLOY_GUIDE.md`)](./docs/AWS_DEPLOY_GUIDE.md) · [Wrapped Docs (`src/wrapped/README.md`)](./src/wrapped/README.md) · [Artwork (`src/wrapped/ARTWORK.md`)](./src/wrapped/ARTWORK.md)
 
 ## Tech Stack
@@ -13,7 +13,7 @@ An end-to-end data engineering project that extracts Valorant match data, loads 
 - **Data Warehouse:** PostgreSQL 15 (schema-isolated layers)
 - **Data Transformation & Quality:** `dbt-postgres` (`dbt build`, seeds, source freshness, FK `relationships`, singular SQL tests)
 - **Web Prototype:** FastAPI, Uvicorn, Vanilla JS/CSS, Canvas PNG export, Web Audio API
-- **Infrastructure & CI/CD:** Docker & Docker Compose, AWS EC2 (`t4g.micro` Arm64 Graviton, Free Plan, cloud-init User Data, Security Groups), GitHub Actions CI
+- **Infrastructure & CI/CD:** Docker & Docker Compose, Caddy (automatic Let's Encrypt / ZeroSSL HTTPS), AWS EC2 (`t4g.micro` Arm64 Graviton, Free Plan, cloud-init User Data, Security Groups), GitHub Actions CI
 - **Legacy Reference:** Pandas, Jupyter Notebook (`src/pandas_pipeline_legacy/`)
 
 ## Architecture Overview
@@ -49,10 +49,11 @@ valorant-dwh-project/
 ├── .env.example                 # Environment variable template
 ├── Makefile                     # Developer shortcuts (up, load, dbt-build, wrapped)
 ├── PLAN.md                      # Data Engineering architecture refactoring plan
+├── Caddyfile                    # Automatic HTTPS reverse proxy config (configurable via WRAPPED_DOMAIN)
 ├── Dockerfile.pipeline          # Container image for Prefect crawler, loader & dbt build
 ├── docker-compose.yml           # Local PostgreSQL 15 (+ healthcheck) & pgAdmin
 ├── docker-compose.wrapped.yml   # Hardened local container for Wrapped prototype
-├── docker-compose.prod.yml      # Single-EC2 production Compose (postgres + wrapped-web + pipeline)
+├── docker-compose.prod.yml      # Single-EC2 production Compose (postgres + wrapped-web + caddy + pipeline)
 ├── requirements.txt             # Pipeline dependencies
 ├── scripts/
 │   ├── backup_postgres.sh       # Gzipped pg_dump + optional S3 upload via IAM Role

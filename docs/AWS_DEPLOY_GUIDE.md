@@ -139,10 +139,14 @@ docker compose -f docker-compose.prod.yml --profile pipeline run --rm pipeline \
 
 ---
 
-## 5. ทางเลือกเปิดเว็บให้คนภายนอกดู (Resume Demo & HTTPS Readiness)
+## 5. เปิดเว็บผ่าน HTTPS ฟรี (Caddy Reverse Proxy)
 
-- **พร้อมสำหรับ HTTPS ทันทีที่มีโดเมน:** ใช้ [Caddyfile](../Caddyfile) ที่เตรียมไว้ใน repo (ตั้ง `WRAPPED_DOMAIN=wrapped.yourdomain.com`, เปิด port `80`/`443` ใน Security Group, แล้วรัน Caddy reverse proxy ไปยัง `127.0.0.1:8000` — จำเป็นตอนเชื่อม **Riot Sign On (RSO)** จริง)
-- **ถ้ายังไม่มีโดเมน (Resume Demo ปัจจุบัน):** รันบน `http://<EC2_PUBLIC_IP>:8000` โดยเปิดเฉพาะ port `8000` ใน Security Group
+- **Automatic HTTPS ใน `docker-compose.prod.yml`:** container `caddy` (`caddy:2-alpine`) ใช้ [Caddyfile](../Caddyfile) ออกใบรับรอง TLS อัตโนมัติ (Let's Encrypt / ZeroSSL) และส่งต่อทราฟฟิกไปยัง `wrapped-web:8000` ภายใน Docker network พร้อมบังคับ header `Strict-Transport-Security`
+  1. ตั้งค่าใน `.env` บน EC2:
+     - `WRAPPED_DOMAIN=13-202-139-134.sslip.io` *(ฟรี 0 บาท ไม่ต้องสมัครเพิ่ม — หรือสลับเป็น DuckDNS ฟรี เช่น `valorant-wrapped.duckdns.org` หรือโดเมนส่วนตัวได้ทันที)*
+     - `WRAPPED_BIND=127.0.0.1` *(ไม่เปิด port `8000` ออกภายนอกโดยตรง)*
+  2. Security Group: เปิด inbound **TCP `80`** และ **TCP `443`** (`0.0.0.0/0`) และ **ปิด TCP `8000`** (คง `22` เฉพาะ My IP และห้ามเปิด `5432`/`5433`/`5050`)
+  3. รัน `docker compose -f docker-compose.prod.yml up -d --build` แล้วเข้าผ่าน `https://<WRAPPED_DOMAIN>` *(จำเป็นตอนเชื่อม **Riot Sign On (RSO)** จริง)*
 - **S3 Bronze Data Lake (`S3_BUCKET`):** โค้ด `load_bronze_to_postgres.py` และ `prefect_crawler.py` รองรับการเก็บและอ่าน Raw JSON จาก S3 ผ่าน EC2 IAM Role แล้ว *(หมายเหตุ: บัญชี AWS Starter Free Plan บางบัญชีล็อกหน้า S3 Console ทำให้ระบบ fallback ไปใช้ local/EBS storage อัตโนมัติเมื่อ `S3_BUCKET` ว่าง)*
 - **เชื่อมต่อ Wrapped กับ PostgreSQL (`WRAPPED_DATA_SOURCE`):** `src/wrapped/postgres_repository.py` พร้อมสลับอ่านจาก `marts.*` + `marts.wrapped_opt_in_profiles` เมื่อตั้ง `WRAPPED_DATA_SOURCE=postgres` (ค่าเริ่มต้นคือ `sample` ระหว่างรอ Riot Production Key & RSO)
 
