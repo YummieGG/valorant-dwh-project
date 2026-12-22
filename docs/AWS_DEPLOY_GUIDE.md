@@ -131,11 +131,13 @@ docker compose -f docker-compose.prod.yml --profile pipeline run --rm pipeline \
   sh -c "python src/crawler/prefect_crawler.py && python src/scripts/load_bronze_to_postgres.py && cd dbt && dbt build --profiles-dir ."
 ```
 
-ตั้งเวลารันอัตโนมัติรายวันด้วย `crontab -e` (เวลา 00:00 UTC):
+ตั้งเวลารันอัตโนมัติรายวันด้วย `crontab -e` (เวลา 20:00 UTC = **03:00 น. เวลาไทย**):
 
 ```cron
-0 0 * * * cd /home/ubuntu/valorant-dwh-project && docker compose -f docker-compose.prod.yml --profile pipeline run --rm pipeline sh -c "python src/crawler/prefect_crawler.py && python src/scripts/load_bronze_to_postgres.py && cd dbt && dbt build --profiles-dir ." >> /home/ubuntu/pipeline.log 2>&1
+0 20 * * * /home/ubuntu/valorant-dwh-project/scripts/run_daily_pipeline.sh >> /home/ubuntu/valorant-dwh-project/logs/cron.log 2>&1
 ```
+
+> สคริปต์ `scripts/run_daily_pipeline.sh` มี `flock` กันรันซ้อน, bootstrap `crawler_state.json` อัตโนมัติจาก `marts.dim_player` ถ้ายังไม่มี, รัน `prefect_crawler.py` → `load_bronze_to_postgres.py` → `dbt build` → `backup_postgres.sh`, และเก็บ backup ล่าสุดไว้ 7 ไฟล์อัตโนมัติเพื่อไม่ให้ EBS เต็ม
 
 ---
 
