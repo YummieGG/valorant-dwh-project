@@ -10,7 +10,7 @@
 - [ ] ใช้ **AWS Free Account Plan** เท่านั้น *(เมื่อครบ 6 เดือนหรือเครดิตหมด บัญชีปิดอัตโนมัติ)*
 - [ ] หากผู้ใช้อายุต่ำกว่า 18 ปี ต้องเปิดและดูแลบัญชีร่วมกับผู้ปกครอง/ผู้ดูแลตาม AWS Privacy Notice
 - [ ] ตั้ง **AWS Budgets / Cost Alert** แจ้งเตือนทางอีเมล *(เป็นสัญญาณเตือน ไม่ใช่ hard spending limit)*
-- [ ] เลือก Region: แนะนำ **`ap-southeast-1` (Singapore)** หากรองรับในแผนฟรี (latency ต่ำสำหรับ SEA)
+- [ ] เลือก Region: ใช้ **`ap-south-1` (Mumbai)** ซึ่งเป็น region ที่ AWS Free Plan ผูกไว้ให้ *(โซน `ap-southeast-1` ถูกล็อกบน Free Plan เว้นแต่อัปเกรด)*
 - [ ] **จดวัน Export / Teardown ล่วงหน้า** อย่างน้อย 7 วันก่อน Free Plan หมดอายุ
 
 ---
@@ -19,8 +19,8 @@
 
 | รายการ | ค่าแนะนำ |
 |---|---|
-| **OS Image (AMI)** | Ubuntu Server 24.04 LTS (64-bit) |
-| **Instance Type** | ตัวที่ขึ้นป้าย **Free tier eligible** (เช่น `t3.micro` / `t4g.small` ตามที่บัญชีเปิดให้) |
+| **OS Image (AMI)** | Ubuntu Server 24.04 LTS (HVM) **Arm64** (`ami-0209a4f7d15e83b70`) |
+| **Instance Type** | **`t4g.micro`** (Arm64 Graviton, 2 vCPU / 1 GiB RAM, `$0.0056/hr` — ใช้เครดิต 6 เดือนราว `~$34` รวม EBS) |
 | **Storage (EBS)** | **20 GB gp3** (เพียงพอสำหรับ Docker images + PostgreSQL + backups) |
 | **Key Pair** | สร้าง `.pem` ใหม่และ `chmod 400 valorant-key.pem` ในเครื่องตัวเอง |
 | **Swap (ถ้า RAM 1 GB)** | แนะนำสร้าง swap 1–2 GB เพื่อกัน OOM ตอน `docker compose build` |

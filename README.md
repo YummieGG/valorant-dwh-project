@@ -1,8 +1,11 @@
 # Valorant Data Warehouse & Wrapped
 
-An end-to-end data engineering project that extracts Valorant match data, loads it into PostgreSQL with schema isolation, transforms it via `dbt` into a layered Star Schema (`bronze` → `seeds` → `staging` → `intermediate` → `marts`), and pairs it with a Riot-policy-compliant **Valorant Wrapped** web prototype.
+[![CI](https://github.com/YummieGG/valorant-dwh-project/actions/workflows/ci.yml/badge.svg)](https://github.com/YummieGG/valorant-dwh-project/actions/workflows/ci.yml)
 
-> **Plans & Docs:** [Architecture Plan (`PLAN.md`)](./PLAN.md) · [Product Plan (`docs/VALORANT_WRAPPED_PLAN.md`)](./docs/VALORANT_WRAPPED_PLAN.md) · [Wrapped Prototype Docs (`src/wrapped/README.md`)](./src/wrapped/README.md) · [Artwork Attribution (`src/wrapped/ARTWORK.md`)](./src/wrapped/ARTWORK.md)
+An end-to-end data engineering project that extracts Valorant match data, loads it into PostgreSQL with schema isolation, transforms it via `dbt` into a layered Star Schema (`bronze` → `seeds` → `staging` → `intermediate` → `marts`), and pairs it with a Riot-policy-compliant **Valorant Wrapped** web prototype deployed on AWS EC2.
+
+> **Live Demo (AWS EC2 Free Plan — `ap-south-1`):** http://13.202.139.134:8000 *(Health: `/api/v1/health`)*  
+> **Plans & Docs:** [Architecture Plan (`PLAN.md`)](./PLAN.md) · [Product Plan (`docs/VALORANT_WRAPPED_PLAN.md`)](./docs/VALORANT_WRAPPED_PLAN.md) · [AWS Deploy Guide (`docs/AWS_DEPLOY_GUIDE.md`)](./docs/AWS_DEPLOY_GUIDE.md) · [Wrapped Docs (`src/wrapped/README.md`)](./src/wrapped/README.md) · [Artwork (`src/wrapped/ARTWORK.md`)](./src/wrapped/ARTWORK.md)
 
 ## Tech Stack
 
@@ -10,7 +13,7 @@ An end-to-end data engineering project that extracts Valorant match data, loads 
 - **Data Warehouse:** PostgreSQL 15 (schema-isolated layers)
 - **Data Transformation & Quality:** `dbt-postgres` (`dbt build`, seeds, source freshness, FK `relationships`, singular SQL tests)
 - **Web Prototype:** FastAPI, Uvicorn, Vanilla JS/CSS, Canvas PNG export, Web Audio API
-- **Infrastructure:** Docker & Docker Compose (healthchecks, non-root & read-only Wrapped container)
+- **Infrastructure & CI/CD:** Docker & Docker Compose, AWS EC2 (`t4g.micro` Arm64 Graviton, Free Plan, cloud-init User Data, Security Groups), GitHub Actions CI
 - **Legacy Reference:** Pandas, Jupyter Notebook (`src/pandas_pipeline_legacy/`)
 
 ## Architecture Overview
@@ -42,13 +45,22 @@ A read-only, mobile-first 8-slide recap prototype currently backed by synthetic 
 
 ```text
 valorant-dwh-project/
+├── .github/workflows/ci.yml     # GitHub Actions CI (API tests, JS check, dbt parse, Compose check)
 ├── .env.example                 # Environment variable template
 ├── Makefile                     # Developer shortcuts (up, load, dbt-build, wrapped)
 ├── PLAN.md                      # Data Engineering architecture refactoring plan
-├── docker-compose.yml           # PostgreSQL 15 (+ healthcheck) & pgAdmin
+├── Dockerfile.pipeline          # Container image for Prefect crawler, loader & dbt build
+├── docker-compose.yml           # Local PostgreSQL 15 (+ healthcheck) & pgAdmin
 ├── docker-compose.wrapped.yml   # Hardened local container for Wrapped prototype
+├── docker-compose.prod.yml      # Single-EC2 production Compose (postgres + wrapped-web + pipeline)
 ├── requirements.txt             # Pipeline dependencies
+├── scripts/
+│   ├── backup_postgres.sh       # Gzipped pg_dump + optional S3 upload via IAM Role
+│   └── restore_postgres.sh      # Restore dump + verify bronze/marts row counts
+├── tests/
+│   └── test_wrapped_api.py      # FastAPI TestClient, anti-enumeration, rate-limit & asset tests
 ├── docs/
+│   ├── AWS_DEPLOY_GUIDE.md      # Step-by-step AWS Free Plan EC2 deploy, backup & teardown guide
 │   ├── VALORANT_WRAPPED_PLAN.md # Product roadmap & AWS Free Plan guardrails
 │   └── riot-production-application-draft.md
 ├── dbt/
