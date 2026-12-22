@@ -92,7 +92,7 @@ docker compose -f "${COMPOSE_FILE}" exec -T postgres \
   psql -U "${POSTGRES_USER}" -d "${POSTGRES_DB}" -c \
   "SELECT 'bronze.raw_matches' AS table_name, COUNT(*) AS rows FROM bronze.raw_matches
    UNION ALL
-   SELECT 'marts.fact_player_match_stats', COUNT(*) FROM marts.fact_player_match_stats;"
+   SELECT 'marts.fact_player_match_performance', COUNT(*) FROM marts.fact_player_match_performance;"
 
 log "Step 3/3: Running compressed PostgreSQL backup (keeping latest 7 local dumps)..."
 "${PROJECT_DIR}/scripts/backup_postgres.sh"
