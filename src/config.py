@@ -21,6 +21,8 @@ DEFAULT_SEED_NAME = os.getenv("DEFAULT_SEED_NAME", "").strip()
 DEFAULT_SEED_TAG = os.getenv("DEFAULT_SEED_TAG", "").strip()
 DEFAULT_SEED_REGION = os.getenv("DEFAULT_SEED_REGION", "ap").strip() or "ap"
 CRAWLER_QUEUE_FILTER = os.getenv("CRAWLER_QUEUE_FILTER", "").strip().lower()
+S3_BUCKET = os.getenv("S3_BUCKET", "").strip()
+S3_PREFIX = os.getenv("S3_PREFIX", "bronze/raw_matches").strip("/")
 
 
 def get_db_params() -> dict[str, str | int]:

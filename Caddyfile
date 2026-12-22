@@ -1,0 +1,7 @@
+# Reverse proxy template for automatic Let's Encrypt HTTPS once a domain points to EC2.
+# Usage: set WRAPPED_DOMAIN=wrapped.yourdomain.com, open ports 80/443 in Security Group,
+# and run Caddy pointing to wrapped-web:8000 (or 127.0.0.1:8000 on host).
+{$WRAPPED_DOMAIN:localhost} {
+    encode zstd gzip
+    reverse_proxy 127.0.0.1:8000
+}

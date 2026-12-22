@@ -1,6 +1,7 @@
 """Read-only web/API prototype backed by synthetic sample data."""
 
 import math
+import os
 import threading
 import time
 from collections import deque
@@ -11,13 +12,18 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
+from . import postgres_repository, sample_repository
 from .metrics import build_wrapped
-from .sample_repository import (
-    lookup_public_profile_by_riot_id,
-    parse_riot_id,
-    public_profile,
-    public_profiles,
-)
+from .sample_repository import parse_riot_id
+
+
+def _data_source() -> str:
+    source = os.getenv("WRAPPED_DATA_SOURCE", "sample").strip().lower()
+    return source if source in ("sample", "postgres") else "sample"
+
+
+def _repo():
+    return postgres_repository if _data_source() == "postgres" else sample_repository
 
 
 STATIC_DIR = Path(__file__).with_name("static")
@@ -126,12 +132,12 @@ def home() -> FileResponse:
 
 @app.get("/api/v1/health")
 def health() -> dict[str, str]:
-    return {"status": "ok", "mode": "sample-data"}
+    return {"status": "ok", "mode": f"{_data_source()}-data"}
 
 
 @app.get("/api/v1/profiles")
 def list_profiles() -> dict[str, list[dict]]:
-    return {"profiles": public_profiles()}
+    return {"profiles": _repo().public_profiles()}
 
 
 @app.post("/api/v1/profiles/lookup")
@@ -152,7 +158,7 @@ def lookup_profile(payload: ProfileLookupRequest, request: Request):
             detail="กรุณากรอก Riot ID ในรูปแบบ Name#Tag (เช่น OrbitOne#SEA)",
         )
 
-    profile = lookup_public_profile_by_riot_id(payload.riot_id)
+    profile = _repo().lookup_public_profile_by_riot_id(payload.riot_id)
     if profile is None:
         return JSONResponse(status_code=403, content=PRIVATE_PROFILE_RESPONSE)
 
@@ -161,7 +167,7 @@ def lookup_profile(payload: ProfileLookupRequest, request: Request):
 
 @app.get("/api/v1/profiles/{slug}")
 def get_profile(slug: str) -> dict:
-    profile = public_profile(slug)
+    profile = _repo().public_profile(slug)
     if profile is None:
         raise HTTPException(status_code=404, detail="Profile not found")
     return {key: value for key, value in profile.items() if key != "matches"}
@@ -169,7 +175,7 @@ def get_profile(slug: str) -> dict:
 
 @app.get("/api/v1/profiles/{slug}/wrapped/{year}")
 def get_wrapped(slug: str, year: int) -> dict:
-    profile = public_profile(slug)
+    profile = _repo().public_profile(slug)
     if profile is None:
         raise HTTPException(status_code=404, detail="Profile not found")
     if year < 2000 or year > 2100:

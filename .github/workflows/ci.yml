@@ -27,12 +27,12 @@ jobs:
           node-version: "20"
 
       - name: Install Wrapped dependencies
-        run: python -m pip install --upgrade pip && pip install -r src/wrapped/requirements.txt httpx pytest
+        run: python -m pip install --upgrade pip && pip install -r src/wrapped/requirements.txt httpx pytest psycopg2-binary prefect python-dotenv
 
       - name: Run Wrapped API & security tests
         env:
-          PYTHONPATH: src
-        run: pytest -v tests/test_wrapped_api.py
+          PYTHONPATH: src:.
+        run: pytest -v tests/test_wrapped_api.py tests/test_pipeline_and_postgres_repo.py
 
       - name: Check frontend JavaScript syntax
         run: |

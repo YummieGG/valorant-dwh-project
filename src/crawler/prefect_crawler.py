@@ -26,9 +26,30 @@ from src.config import (
     HENRIK_API_KEY,
     MATCHES_DIR,
     RAW_JSON_DIR,
+    S3_BUCKET,
+    S3_PREFIX,
     STATE_FILE,
     VISITED_FILE,
 )
+
+
+def _mirror_to_s3(payload: dict, filename: str) -> None:
+    """Optionally upload raw match JSON to date-partitioned S3 Bronze prefix via IAM Role."""
+    if not S3_BUCKET:
+        return
+    try:
+        import boto3
+
+        date_part = datetime.utcnow().strftime("%Y-%m-%d")
+        key = f"{S3_PREFIX}/dt={date_part}/{filename}" if S3_PREFIX else f"dt={date_part}/{filename}"
+        boto3.client("s3").put_object(
+            Bucket=S3_BUCKET,
+            Key=key,
+            Body=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
+            ContentType="application/json",
+        )
+    except Exception as exc:
+        print(f"Warning: S3 mirror failed for {filename} ({exc}); local file preserved.")
 
 
 def _atomic_write_json(path: Path, payload: object, *, indent: int | None = None) -> None:
@@ -190,6 +211,7 @@ def fetch_and_save_matches(puuid: str, region: str) -> dict:
         filtered = {col: item[col] for col in sel_cols if col in item}
         filtered["create_date"] = datetime.now().isoformat()
         _atomic_write_json(target_path, filtered, indent=4)
+        _mirror_to_s3(filtered, filename)
         saved_count += 1
 
     print(f"Saved {saved_count} new match JSON files.")

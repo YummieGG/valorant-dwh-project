@@ -139,10 +139,12 @@ docker compose -f docker-compose.prod.yml --profile pipeline run --rm pipeline \
 
 ---
 
-## 5. ทางเลือกเปิดเว็บให้คนภายนอกดู (Resume Demo)
+## 5. ทางเลือกเปิดเว็บให้คนภายนอกดู (Resume Demo & HTTPS Readiness)
 
-- **ถ้ามีโดเมนแล้ว (HTTPS ฟรีอัตโนมัติ):** ติดตั้ง **Caddy** บน EC2 แล้ว reverse proxy `your-domain.com` → `127.0.0.1:8000` (ห้ามปล่อย port 8000 ตรงสู่เน็ตถ้าต้องใช้ RSO callback)
-- **ถ้ายังไม่มีโดเมน (ทดลองชั่วคราว):** ใช้ SSH Tunnel ตามข้อ 3 หรือตั้ง `WRAPPED_BIND=0.0.0.0` ชั่วคราวและเปิด port `8000` เฉพาะช่วงทดสอบ demo
+- **พร้อมสำหรับ HTTPS ทันทีที่มีโดเมน:** ใช้ [Caddyfile](../Caddyfile) ที่เตรียมไว้ใน repo (ตั้ง `WRAPPED_DOMAIN=wrapped.yourdomain.com`, เปิด port `80`/`443` ใน Security Group, แล้วรัน Caddy reverse proxy ไปยัง `127.0.0.1:8000` — จำเป็นตอนเชื่อม **Riot Sign On (RSO)** จริง)
+- **ถ้ายังไม่มีโดเมน (Resume Demo ปัจจุบัน):** รันบน `http://<EC2_PUBLIC_IP>:8000` โดยเปิดเฉพาะ port `8000` ใน Security Group
+- **S3 Bronze Data Lake (`S3_BUCKET`):** โค้ด `load_bronze_to_postgres.py` และ `prefect_crawler.py` รองรับการเก็บและอ่าน Raw JSON จาก S3 ผ่าน EC2 IAM Role แล้ว *(หมายเหตุ: บัญชี AWS Starter Free Plan บางบัญชีล็อกหน้า S3 Console ทำให้ระบบ fallback ไปใช้ local/EBS storage อัตโนมัติเมื่อ `S3_BUCKET` ว่าง)*
+- **เชื่อมต่อ Wrapped กับ PostgreSQL (`WRAPPED_DATA_SOURCE`):** `src/wrapped/postgres_repository.py` พร้อมสลับอ่านจาก `marts.*` + `marts.wrapped_opt_in_profiles` เมื่อตั้ง `WRAPPED_DATA_SOURCE=postgres` (ค่าเริ่มต้นคือ `sample` ระหว่างรอ Riot Production Key & RSO)
 
 ---
 
