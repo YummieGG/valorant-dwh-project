@@ -130,6 +130,11 @@ def home() -> FileResponse:
     return FileResponse(STATIC_DIR / "index.html")
 
 
+@app.get("/riot.txt", include_in_schema=False)
+def riot_verification() -> FileResponse:
+    return FileResponse(STATIC_DIR / "riot.txt", media_type="text/plain")
+
+
 @app.get("/api/v1/health")
 def health() -> dict[str, str]:
     return {"status": "ok", "mode": f"{_data_source()}-data"}

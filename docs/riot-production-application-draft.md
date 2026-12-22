@@ -2,7 +2,9 @@
 
 > Status: Draft for review; not submitted.  
 > Working product name: Valorant Wrapped.  
-> This document does not include API keys, RSO secrets, personal contact details, or a live URL.
+> Live HTTPS Prototype: `https://13-202-139-134.sslip.io`  
+> Source Repository: `https://github.com/YummieGG/valorant-dwh-project`  
+> This document does not include API keys, RSO secrets, or personal contact details.
 
 ## Product description (draft for Riot Developer Portal)
 
@@ -63,6 +65,46 @@ The opt-in screen and public site must also contain the exact data-sharing discl
 - Verified field mapping from an approved VAL-MATCH-V1 payload.
 - Final product name, contact address and any other developer-portal account details supplied by the project owner.
 - Adult/guardian involvement for AWS account use where required by AWS terms for a developer under 18.
+
+## Developer Portal Support Ticket / Follow-up Email Draft (Ready to Paste)
+
+> **Note:** Production API keys and RSO are requested via the **Riot Developer Portal** (`https://developer.riotgames.com` → *Register Product*), not general player support email. Use the template below for your **Product Application** or a **Developer Portal support ticket / RSO inquiry**.
+
+```text
+Subject: Production API Key & RSO Access Request — Valorant Wrapped (Read-Only Opt-In Recap)
+
+Hello Riot Developer Relations Team,
+
+I am applying for VALORANT Production API access (VAL-MATCH-V1, ACCOUNT-V1) and Riot Sign On (RSO) client access for my non-commercial, read-only web application, "Valorant Wrapped".
+
+1. Product Overview
+Valorant Wrapped generates a personal annual gameplay recap (favorite agents, maps, play rhythm, and aggregate match trends) for VALORANT players who explicitly opt in via RSO. It is a retrospective reflection tool and does not offer live-match assistance, opponent scouting, alternative MMR/rank calculations, or monetization.
+
+2. Live Prototype & Architecture
+- Live HTTPS Prototype (synthetic sample data only until approved): https://13-202-139-134.sslip.io
+- Source Code: https://github.com/YummieGG/valorant-dwh-project
+- Backend: FastAPI + PostgreSQL Data Warehouse + dbt (hosted on AWS EC2 with Caddy TLS)
+
+3. Privacy, Opt-In & Policy Compliance
+- Strict Opt-In Only: Non-opted-in and unknown Riot IDs are blocked with a uniform HTTP 403 Private Profile Gate (anti-enumeration) and rate-limited per IP.
+- No PII Exposure: PUUIDs, Riot IDs, API keys, and OAuth tokens are never exposed to public pages, API responses, or share cards.
+- Non-Opted-In Participants: Match data for other players in a match response is never used to create profiles or display individual stats.
+- Required Disclaimers: The site displays the Riot Games non-affiliation disclaimer and will include full Privacy Policy, Terms of Service, and disconnect/data-deletion controls prior to public launch.
+
+4. Requested Access
+- VAL-MATCH-V1 (matchlist & match details)
+- ACCOUNT-V1 (authenticated player identity)
+- Riot Sign On (RSO) OAuth 2.0 / OIDC client credentials for player opt-in
+- Redirect URI (planned): https://13-202-139-134.sslip.io/auth/riot/callback
+
+Please let me know if any additional documentation, domain verification (`riot.txt`), or UI adjustments are required for review.
+
+Thank you for your time and review.
+
+Best regards,
+[Your Name]
+[Your Contact Email]
+```
 
 ## References
 

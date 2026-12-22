@@ -26,6 +26,11 @@ class TestWrappedApi(unittest.TestCase):
         self.assertEqual(resp.headers.get("referrer-policy"), "no-referrer")
         self.assertIn("camera=()", resp.headers.get("permissions-policy", ""))
 
+    def test_riot_domain_verification_file(self) -> None:
+        resp = self.client.get("/riot.txt")
+        self.assertEqual(resp.status_code, 200)
+        self.assertEqual(resp.text.strip(), "385306c1-a0e4-47a7-82a7-04768815d870")
+
     def test_public_profiles_sanitized(self) -> None:
         resp = self.client.get("/api/v1/profiles")
         self.assertEqual(resp.status_code, 200)
