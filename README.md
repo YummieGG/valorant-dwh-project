@@ -13,7 +13,7 @@ An end-to-end data engineering project that extracts Valorant match data, loads 
 - **Data Warehouse:** PostgreSQL 15 (schema-isolated layers)
 - **Data Transformation & Quality:** `dbt-postgres` (`dbt build`, seeds, source freshness, FK `relationships`, singular SQL tests)
 - **Web Prototype:** FastAPI, Uvicorn, Vanilla JS/CSS, Canvas PNG export, Web Audio API
-- **Infrastructure & CI/CD:** Docker & Docker Compose, Caddy (automatic Let's Encrypt / ZeroSSL HTTPS), AWS EC2 (`t4g.micro` Arm64 Graviton, Free Plan, cloud-init User Data, Security Groups), GitHub Actions CI
+- **Infrastructure & CI/CD:** Docker & Docker Compose, Caddy (automatic Let's Encrypt / ZeroSSL HTTPS), AWS EC2 (`t4g.micro` Arm64 Graviton, Free Plan, cloud-init User Data, Security Groups), GitHub Actions CI + Pull-Based GitOps CD (CI-gated, zero-SSH, zero static keys)
 - **Legacy Reference:** Pandas, Jupyter Notebook (`src/pandas_pipeline_legacy/`)
 
 ## Architecture Overview
@@ -45,7 +45,7 @@ A read-only, mobile-first 8-slide recap prototype currently backed by synthetic 
 
 ```text
 valorant-dwh-project/
-├── .github/workflows/ci.yml     # GitHub Actions CI (API tests, JS check, dbt parse, Compose check)
+├── .github/workflows/ci.yml     # GitHub Actions CI (API tests, JS check, dbt parse, Compose & script checks)
 ├── .env.example                 # Environment variable template
 ├── Makefile                     # Developer shortcuts (up, load, dbt-build, wrapped)
 ├── PLAN.md                      # Data Engineering architecture refactoring plan
@@ -57,7 +57,10 @@ valorant-dwh-project/
 ├── requirements.txt             # Pipeline dependencies
 ├── scripts/
 │   ├── backup_postgres.sh       # Gzipped pg_dump + optional S3 upload via IAM Role
-│   └── restore_postgres.sh      # Restore dump + verify bronze/marts row counts
+│   ├── deploy_prod.sh           # Flock-locked EC2 deploy script with healthcheck polling
+│   ├── gitops_cd_sync.sh        # Pull-based, CI-gated GitOps CD cron watcher (zero-SSH)
+│   ├── restore_postgres.sh      # Restore dump + verify bronze/marts row counts
+│   └── run_daily_pipeline.sh    # Flock-protected daily EC2 cron runner (crawl -> load -> dbt -> backup)
 ├── tests/
 │   └── test_wrapped_api.py      # FastAPI TestClient, anti-enumeration, rate-limit & asset tests
 ├── docs/

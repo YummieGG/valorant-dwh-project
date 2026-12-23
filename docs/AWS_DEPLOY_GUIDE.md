@@ -152,6 +152,18 @@ docker compose -f docker-compose.prod.yml --profile pipeline run --rm pipeline \
 - **S3 Bronze Data Lake (`S3_BUCKET`):** โค้ด `load_bronze_to_postgres.py` และ `prefect_crawler.py` รองรับการเก็บและอ่าน Raw JSON จาก S3 ผ่าน EC2 IAM Role แล้ว *(หมายเหตุ: บัญชี AWS Starter Free Plan บางบัญชีล็อกหน้า S3 Console ทำให้ระบบ fallback ไปใช้ local/EBS storage อัตโนมัติเมื่อ `S3_BUCKET` ว่าง)*
 - **เชื่อมต่อ Wrapped กับ PostgreSQL (`WRAPPED_DATA_SOURCE`):** `src/wrapped/postgres_repository.py` พร้อมสลับอ่านจาก `marts.*` + `marts.wrapped_opt_in_profiles` เมื่อตั้ง `WRAPPED_DATA_SOURCE=postgres` (ค่าเริ่มต้นคือ `sample` ระหว่างรอ Riot Production Key & RSO)
 
+### 5.1 Automated CD (Pull-Based, CI-Gated GitOps — ไร้ SSH Key & ไร้ Static Key)
+
+เพราะ AWS Starter Free Plan ล็อกการสร้าง IAM OIDC Identity Provider ระบบจึงใช้ท่า **Pull-Based GitOps CD** (หลักการเดียวกับ ArgoCD/Flux) แทนการเปิด SSH หรือฝาก AWS Access Key ไว้ใน GitHub Secrets:
+
+```cron
+*/5 * * * * /home/ubuntu/valorant-dwh-project/scripts/gitops_cd_sync.sh >> /home/ubuntu/valorant-dwh-project/logs/cd.log 2>&1
+```
+
+- **การทำงาน:** ทุก 5 นาที `scripts/gitops_cd_sync.sh` เทียบ `HEAD` กับ `origin/main` (ใช้ `flock` กันรันซ้อน และไม่เรียก GitHub API ถ้า commit ตรงกันอยู่แล้ว)
+- **CI-Gated Safety:** หากพบ commit ใหม่ จะเช็กสถานะ GitHub Actions workflow **`CI`** ผ่าน GitHub API และจะรัน `scripts/deploy_prod.sh` (`git pull` + `docker compose up -d --build` + healthcheck) **เฉพาะเมื่อ `CI` ผ่าน `success` เท่านั้น**
+- **Security & Cost:** งบ **0 บาท/เดือน**, ไม่ต้องเปิด inbound SSH port `22`, ไม่เก็บ AWS/SSH key ค้างไว้บน GitHub และดู log ได้ที่ `logs/cd.log`
+
 ---
 
 ## 6. Backup, Restore & Teardown (ก่อน Free Plan หมด)

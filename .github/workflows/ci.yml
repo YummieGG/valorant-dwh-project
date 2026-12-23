@@ -61,8 +61,8 @@ jobs:
       - name: Check Python syntax
         run: python -m py_compile src/config.py src/crawler/prefect_crawler.py src/scripts/load_bronze_to_postgres.py src/orchestration/main_flow.py
 
-      - name: Validate backup, restore, and daily pipeline scripts
-        run: bash -n scripts/backup_postgres.sh scripts/restore_postgres.sh scripts/run_daily_pipeline.sh
+      - name: Validate backup, restore, deploy, CD sync, and daily pipeline scripts
+        run: bash -n scripts/backup_postgres.sh scripts/restore_postgres.sh scripts/run_daily_pipeline.sh scripts/deploy_prod.sh scripts/gitops_cd_sync.sh
 
       - name: Parse dbt project
         env:
